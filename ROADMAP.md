@@ -28,8 +28,9 @@ Cosa cambia:
 - **Home del pannello** più semplice: solo «Da gestire» e «Stasera · N coperti» (chi non gestisce prenotazioni vede i tasti delle sue sezioni).
 - **Prenotazioni** in una sola pagina: in alto «Da gestire» (solo se c'è qualcosa), sotto le confermate del giorno.
 - **Sei ritocchi** (vedi `docs/superpowers/specs/2026-12-07-pannello-sei-ritocchi-design.md`): finestra del piatto in una sola pagina (foto, nome, prezzo, categoria; ingredienti con allergeni; descrizione; «Altro» chiuso); Prenotazioni e Impostazioni in una colonna stretta sul computer; Impostazioni › Orari con riepilogo in cima e una sola scheda; nel Menu Piatti | Ingredienti fermi sotto il titolo, un solo pulsante Nuovo piatto / Nuovo ingrediente e Traduzioni nel ⋯.
+- **Impostazioni che si salvano da sole** (vedi `docs/superpowers/specs/2026-12-08-fasce-date-speciali-design.md`): niente più tasto Salva; ogni modifica si salva subito e compare in basso un avviso che dice cosa è cambiato, con **Annulla**. **Fasce orarie** in una griglia orari × giorni della settimana (un tocco apre o chiude; tocco sull'orario per cambiarlo in tutti i giorni, con conferma). **Date speciali** con il calendario nella pagina: tocco su un giorno per chiuderlo, riaprirlo o aprirlo in via straordinaria (avviso se ci sono prenotazioni); **Chiudi più giorni** per le ferie (primo giorno, ultimo giorno, conferma); sotto, le prossime date speciali con × per toglierle.
 
-Dopo il push: controllare il permalink, pubblicare, poi provare (1) un invito vero: il link dell'email deve aprire la pagina del sito; (2) Password dimenticata? con la propria email; (3) l'accesso da Safari sull'iPhone con l'utente invitato.
+Dopo il push: controllare il permalink, pubblicare, poi provare (1) un invito vero: il link dell'email deve aprire la pagina del sito; (2) Password dimenticata? con la propria email; (3) l'accesso da Safari sull'iPhone con l'utente invitato; (4) in Impostazioni chiudere e riaprire un giorno di prova e una fascia, controllando che sul sito cambi la disponibilità.
 
 ## Rilascio utenti, francese e sicurezza (dicembre 2026) — fatto
 

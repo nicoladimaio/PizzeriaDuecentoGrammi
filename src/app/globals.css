@@ -8752,6 +8752,429 @@ html:has(.admin-page-main) {
   }
 }
 
+/* --- Impostazioni che si salvano da sole: avviso in basso, con Annulla --- */
+
+.admin-settings-toast {
+  top: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 0.7rem 0.7rem 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.admin-settings-toast button {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #b9e2dc;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .admin-settings-toast {
+    margin-left: 30px;
+  }
+}
+
+.admin-set-intro {
+  margin: 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* --- Fasce orarie: griglia della settimana --- */
+
+.admin-slot-card,
+.admin-cal-card {
+  padding: 0.8rem;
+  border: 1px solid rgba(31, 42, 49, 0.1);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.admin-slot-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.admin-slot-grid th:first-child {
+  width: 54px;
+}
+
+.admin-slot-grid thead th {
+  padding-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.admin-slot-grid thead th.is-rest {
+  opacity: 0.45;
+}
+
+.admin-slot-grid abbr {
+  text-decoration: none;
+}
+
+.admin-slot-grid td {
+  padding: 0;
+}
+
+.admin-slot-time {
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-slot-time:hover {
+  background: var(--bg);
+}
+
+.admin-slot-cell {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #e3e8e8;
+  cursor: pointer;
+}
+
+.admin-slot-cell.is-open {
+  background: var(--accent);
+}
+
+.admin-slot-cell.is-rest {
+  background: repeating-linear-gradient(
+    45deg,
+    #f1f4f4,
+    #f1f4f4 4px,
+    #e5eaea 4px,
+    #e5eaea 8px
+  );
+  cursor: default;
+}
+
+.admin-slot-cell.is-booked::after,
+.admin-slot-dot {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.admin-slot-cell.is-booked::after {
+  position: absolute;
+  top: calc(50% - 3.5px);
+  left: calc(50% - 3.5px);
+}
+
+.admin-slot-cell.is-booked:not(.is-open)::after,
+.admin-slot-dot {
+  background: #b4472f;
+}
+
+.admin-slot-cell:focus-visible,
+.admin-slot-time:focus-visible,
+.admin-cal-day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.admin-slot-legend,
+.admin-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0.6rem 0.2rem 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.admin-slot-legend li,
+.admin-cal-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-slot-legend .admin-slot-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.admin-slot-legend .admin-slot-dot {
+  display: inline-block;
+}
+
+/* --- Date speciali: calendario nella pagina --- */
+
+.admin-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.admin-cal-nav {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.admin-cal-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.admin-cal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: #fbe6e1;
+  color: #8f2f1c;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.admin-cal-banner button {
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.admin-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.admin-cal-weekday {
+  padding: 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.admin-cal-day {
+  position: relative;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-cal-day:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.admin-cal-day:disabled {
+  color: #b8c0c4;
+  cursor: default;
+}
+
+.admin-cal-day.is-rest {
+  color: var(--muted);
+  background: repeating-linear-gradient(
+    45deg,
+    #f6f8f8,
+    #f6f8f8 4px,
+    #edf1f1 4px,
+    #edf1f1 8px
+  );
+}
+
+.admin-cal-day.is-closed {
+  background: #fbe6e1;
+  color: #a63d29;
+  font-weight: 800;
+}
+
+.admin-cal-day.is-extra {
+  background: #e3efed;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.admin-cal-day.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.admin-cal-day.is-picked {
+  background: #a63d29;
+  color: #fff;
+}
+
+.admin-cal-day.is-booked::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.admin-cal-legend .admin-cal-day {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+/* --- Pannello di scelta (dal basso sul telefono) --- */
+
+.admin-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(31, 42, 49, 0.32);
+}
+
+.admin-sheet {
+  width: min(400px, 100%);
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.1rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(31, 42, 49, 0.22);
+}
+
+.admin-sheet h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.admin-sheet-text {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.admin-sheet-text strong {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: #8a5a12;
+  font-weight: 600;
+}
+
+.admin-sheet-btn {
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 1px solid rgba(31, 42, 49, 0.14);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-sheet-btn.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.admin-sheet-btn.is-danger {
+  border-color: #b4472f;
+  background: #b4472f;
+  color: #fff;
+}
+
+.admin-sheet-btn.is-quiet {
+  border-color: transparent;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .admin-sheet-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .admin-sheet {
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(1.1rem + env(safe-area-inset-bottom));
+  }
+
+  .admin-slot-card,
+  .admin-cal-card {
+    padding: 0.55rem;
+  }
+
+  .admin-slot-grid {
+    border-spacing: 3px;
+  }
+
+  .admin-slot-grid th:first-child {
+    width: 46px;
+  }
+}
+
 /* --- Ingredienti in elenco --- */
 
 .admin-ingredient-allergens {

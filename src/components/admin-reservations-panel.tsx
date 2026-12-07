@@ -48,18 +48,29 @@ import {
 import { OpenReservationsGroup } from "@/components/admin-reservations/open-reservations-group";
 import { ConfirmedReservationsGroup } from "@/components/admin-reservations/confirmed-reservations-group";
 import { SettingsGeneralTab } from "@/components/admin-reservations/settings-general-tab";
+import { applyDayAction, setSlotForAllDays, type DayAction } from "@/lib/special-dates";
 import { SettingsAvailabilityTab } from "@/components/admin-reservations/settings-availability-tab";
 import { SettingsExceptionsTab } from "@/components/admin-reservations/settings-exceptions-tab";
 import { ReservationDetailModal } from "@/components/admin-reservations/reservation-detail-modal";
 import { ReservationDecisionDialog } from "@/components/admin-reservations/reservation-decision-dialog";
 import { ManualReservationModal } from "@/components/admin-reservations/manual-reservation-modal";
-import { CopySettingsModal } from "@/components/admin-reservations/copy-settings-modal";
 import { ConfirmedCalendarModal } from "@/components/admin-reservations/confirmed-calendar-modal";
-import { SettingsCalendarPickerModal } from "@/components/admin-reservations/settings-calendar-picker-modal";
 import { AdminPageHead } from "@/components/admin-page-head";
 import { sendReservationDecision } from "@/lib/admin-reservation-decision";
 import { AdminSegmented } from "@/components/admin-segmented";
 import { AdminUiIcon } from "@/components/admin-ui-icon";
+
+const UNDO_NOTE = "Modifica annullata.";
+
+const WEEKDAY_LONG = [
+  "domenica",
+  "lunedì",
+  "martedì",
+  "mercoledì",
+  "giovedì",
+  "venerdì",
+  "sabato",
+];
 
 export function AdminReservationsPanel({
   highlightedCode,
@@ -95,20 +106,14 @@ export function AdminReservationsPanel({
   const [settingsToast, setSettingsToast] = useState<string | null>(null);
   const [savedSettings, setSavedSettings] =
     useState<ReservationSettings>(defaultSettings);
-  const [calendarPickerOpen, setCalendarPickerOpen] = useState(false);
-  const [calendarPickerMode, setCalendarPickerMode] = useState<
-    "holiday" | "opening"
-  >("holiday");
-  const [holidayMonth, setHolidayMonth] = useState(monthKey(new Date()));
+  /** Impostazioni di prima dell'ultimo salvataggio, per «Annulla» nell'avviso. */
+  const [settingsUndo, setSettingsUndo] = useState<ReservationSettings | null>(null);
+  /** Frase dell'avviso per la prossima modifica salvata. */
+  const settingsNoteRef = useRef<string | null>(null);
+  const failedSettingsSnapshotRef = useRef<string | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(
     initialTab ?? "general",
   );
-  const [selectedAvailabilityWeekday, setSelectedAvailabilityWeekday] = useState(
-    new Date().getDay(),
-  );
-  const [showCopyConfigModal, setShowCopyConfigModal] = useState(false);
-  const [copySourceWeekday, setCopySourceWeekday] = useState(new Date().getDay());
-  const [copyTargetWeekdays, setCopyTargetWeekdays] = useState<number[]>([]);
   const [confirmedSelectedDate, setConfirmedSelectedDate] = useState("");
   const [decisionDialogMode, setDecisionDialogMode] =
     useState<DecisionDialogMode | null>(null);
@@ -273,11 +278,6 @@ export function AdminReservationsPanel({
     [orderedRows],
   );
 
-  const holidayCalendarCells = useMemo(
-    () => buildMonthCells(holidayMonth),
-    [holidayMonth],
-  );
-
   const confirmedCalendarCells = useMemo(
     () => buildMonthCells(confirmedCalendarMonth),
     [confirmedCalendarMonth],
@@ -310,10 +310,27 @@ export function AdminReservationsPanel({
     return counts;
   }, [rows]);
 
-  const selectedAvailabilitySlots = useMemo(
-    () => getSlotTimesForWeekday(selectedAvailabilityWeekday, settings),
-    [selectedAvailabilityWeekday, settings],
+  const availabilitySlots = useMemo(
+    () => getSlotTimesForWeekday(0, settings),
+    [settings],
   );
+
+  /** Prenotazioni ancora valide per giorno, per avvisare prima di chiudere. */
+  const activeReservationsByDate = useMemo(() => {
+    const counts = new Map<string, number>();
+    rows.forEach((row) => {
+      if (
+        row.date < todayKey() ||
+        (row.status !== "pending" &&
+          row.status !== "confirmed" &&
+          row.status !== "proposed")
+      ) {
+        return;
+      }
+      counts.set(row.date, (counts.get(row.date) ?? 0) + 1);
+    });
+    return counts;
+  }, [rows]);
 
   const confirmedNavigationDays = useMemo(() => {
     const baseDays = [
@@ -738,57 +755,50 @@ export function AdminReservationsPanel({
     }
   };
 
-  const saveSettings = async (closeAfterSave = false) => {
+  /** Cambia le impostazioni; si salvano da sole poco dopo, con un avviso. */
+  const changeSettings = (
+    update: (prev: ReservationSettings) => ReservationSettings,
+    note: string,
+  ) => {
+    settingsNoteRef.current = note;
+    setSettings(update);
+  };
+
+  const autoSaveSettings = async (payload: ReservationSettings, before: ReservationSettings) => {
     setSettingsError(null);
     setSettingsSaving(true);
-
+    const note = settingsNoteRef.current;
+    settingsNoteRef.current = null;
     try {
-      const auth = getClientAuth();
-      const token = await auth.currentUser?.getIdToken();
-      if (!token) {
-        throw new Error("Sessione admin non valida.");
-      }
-
-      const payloadToSave = settings;
-
+      const token = await getClientAuth().currentUser?.getIdToken();
+      if (!token) throw new Error("Sessione scaduta: esci e rientra.");
       const response = await fetch("/api/admin/reservations/settings", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payloadToSave),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+        keepalive: true,
       });
-
-      const data = await parseJsonResponse<{
-        ok?: boolean;
-        error?: string;
-      }>(response);
-
-      if (!response.ok) {
-        throw new Error(data.error ?? "Salvataggio non riuscito.");
-      }
-
-      const normalized = normalizeSettings(payloadToSave);
-      setSettings(normalized);
-      setSavedSettings(normalized);
-      setSettingsToast("Impostazioni prenotazioni salvate.");
-      if (closeAfterSave) {
-        setCalendarPickerOpen(false);
-      }
-      return true;
+      const data = await parseJsonResponse<{ ok?: boolean; error?: string }>(response);
+      if (!response.ok) throw new Error(data.error ?? "Salvataggio non riuscito.");
+      failedSettingsSnapshotRef.current = null;
+      setSavedSettings(normalizeSettings(payload));
+      setSettingsToast(note ?? "Salvato.");
+      setSettingsUndo(note === UNDO_NOTE ? null : before);
     } catch (err) {
-      setSettingsError(err instanceof Error ? err.message : "Errore inatteso.");
-      return false;
+      failedSettingsSnapshotRef.current = buildSettingsSnapshot(payload);
+      setSettingsError(
+        `Non salvato: ${err instanceof Error ? err.message : "errore inatteso"}. Riprova.`,
+      );
     } finally {
       setSettingsSaving(false);
     }
   };
 
-  const discardUnsavedSettingsChanges = () => {
-    setSettings(savedSettings);
-    setSettingsError(null);
-    setSettingsToast("Modifiche annullate.");
+  const undoLastSettingsChange = () => {
+    if (!settingsUndo) return;
+    const previous = settingsUndo;
+    setSettingsUndo(null);
+    changeSettings(() => previous, UNDO_NOTE);
   };
 
   const toggleWorkingDay = (day: number) => {
@@ -803,21 +813,9 @@ export function AdminReservationsPanel({
     });
   };
 
-  const removeHoliday = (value: string) => {
-    setSettings((prev) => ({
-      ...prev,
-      holidays: prev.holidays.filter((entry) => entry !== value),
-    }));
-  };
-
-  const removeSpecialOpening = (value: string) => {
-    setSettings((prev) => ({
-      ...prev,
-      specialOpenings: prev.specialOpenings.filter((entry) => entry !== value),
-    }));
-  };
-
   const toggleWeeklySlotAvailability = (weekday: number, time: string) => {
+    const wasClosed = (settings.weeklyDisabledSlots[String(weekday)] ?? []).includes(time);
+    settingsNoteRef.current = `${wasClosed ? "Aperta" : "Chiusa"} la fascia delle ${time} di ${WEEKDAY_LONG[weekday]}`;
     setSettings((prev) => {
       const key = String(weekday);
       const disabledSlots = prev.weeklyDisabledSlots[key] ?? [];
@@ -835,49 +833,23 @@ export function AdminReservationsPanel({
     });
   };
 
-  const toggleCopyTargetWeekday = (weekday: number) => {
-    setCopyTargetWeekdays((prev) =>
-      prev.includes(weekday)
-        ? prev.filter((value) => value !== weekday)
-        : [...prev, weekday].sort((a, b) => a - b),
-    );
-  };
-
-  const applyWeeklySlotCopy = () => {
-    if (copyTargetWeekdays.length === 0) return;
-
-    const sourceSlots = [
-      ...(settings.weeklyDisabledSlots[String(copySourceWeekday)] ?? []),
-    ];
-
-    setSettings((prev) => ({
-      ...prev,
-      weeklyDisabledSlots: {
-        ...prev.weeklyDisabledSlots,
-        ...Object.fromEntries(
-          copyTargetWeekdays.map((weekday) => [String(weekday), [...sourceSlots]]),
+  const setSlotEverywhere = (time: string, open: boolean) => {
+    changeSettings(
+      (prev) => ({
+        ...prev,
+        weeklyDisabledSlots: setSlotForAllDays(
+          prev.weeklyDisabledSlots,
+          time,
+          open,
+          [0, 1, 2, 3, 4, 5, 6],
         ),
-      },
-    }));
-    setCopyTargetWeekdays([]);
-    setShowCopyConfigModal(false);
-    setSettingsToast("Configurazione slot duplicata.");
-    setSettingsError(null);
+      }),
+      `${open ? "Aperta" : "Chiusa"} la fascia delle ${time} in tutti i giorni`,
+    );
   };
 
-  const regenerateWeeklySlotAvailability = () => {
-    const confirmed = window.confirm(
-      "Questa operazione ricreera gli slot utilizzando le impostazioni generali. Le disponibilita personalizzate verranno sovrascritte. Le prenotazioni gia esistenti NON verranno modificate.",
-    );
-
-    if (!confirmed) return;
-
-    setSettings((prev) => ({
-      ...prev,
-      weeklyDisabledSlots: {},
-    }));
-    setSettingsToast("Configurazione slot ripristinata.");
-    setSettingsError(null);
+  const applySpecialDays = (dates: string[], action: DayAction, note: string) => {
+    changeSettings((prev) => applyDayAction(prev, dates, action), note);
   };
 
   const deleteReservation = async (code: string) => {
@@ -1097,84 +1069,46 @@ export function AdminReservationsPanel({
 
     const timer = window.setTimeout(() => {
       setSettingsToast(null);
-    }, 2600);
+      setSettingsUndo(null);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
   }, [settingsToast]);
 
+  // Salvataggio automatico: poco dopo l'ultima modifica.
   useEffect(() => {
-    if (!hasUnsavedSettingsChanges) {
-      return;
-    }
+    if (!hasUnsavedSettingsChanges || settingsSaving) return;
+    if (failedSettingsSnapshotRef.current === currentSettingsSnapshot) return;
+    const payload = settings;
+    const before = savedSettings;
+    const timer = window.setTimeout(() => {
+      void autoSaveSettings(payload, before);
+    }, 600);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSettingsSnapshot, savedSettingsSnapshot, settingsSaving]);
 
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
+  // Se si cambia pagina prima del salvataggio, si salva lo stesso.
+  const pendingSettingsRef = useRef<{ dirty: boolean; flush: () => void }>({
+    dirty: false,
+    flush: () => {},
+  });
+  useEffect(() => {
+    pendingSettingsRef.current = {
+      dirty: hasUnsavedSettingsChanges && !settingsSaving,
+      flush: () => void autoSaveSettings(settings, savedSettings),
     };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
+  });
+  useEffect(() => {
+    const pending = pendingSettingsRef;
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      if (pending.current.dirty) pending.current.flush();
     };
-  }, [hasUnsavedSettingsChanges]);
+  }, []);
 
   useEffect(() => {
-    if (!onSettingsLeaveGuardChange || !settingsOnly) {
-      return;
-    }
-
-    onSettingsLeaveGuardChange({
-      hasUnsavedChanges: () => hasUnsavedSettingsChanges,
-      saveChanges: () => saveSettings(),
-      discardChanges: discardUnsavedSettingsChanges,
-    });
-
-    return () => {
-      onSettingsLeaveGuardChange(null);
-    };
-  }, [
-    hasUnsavedSettingsChanges,
-    onSettingsLeaveGuardChange,
-    settingsOnly,
-    currentSettingsSnapshot,
-    savedSettingsSnapshot,
-  ]);
-
-  const addHolidayByDate = (dateValue: string) => {
-    if (!dateValue) return;
-    if (dateValue < todayKey()) return;
-
-    setSettings((prev) => {
-      if (calendarPickerMode === "holiday") {
-        return {
-          ...prev,
-          holidays: [...new Set([...prev.holidays, dateValue])].sort(),
-          specialOpenings: prev.specialOpenings.filter(
-            (entry) => entry !== dateValue,
-          ),
-        };
-      }
-
-      return {
-        ...prev,
-        specialOpenings: [
-          ...new Set([...prev.specialOpenings, dateValue]),
-        ].sort(),
-        holidays: prev.holidays.filter((entry) => entry !== dateValue),
-      };
-    });
-  };
-
-  const openCalendarPicker = (mode: "holiday" | "opening") => {
-    setCalendarPickerMode(mode);
-    setCalendarPickerOpen(true);
-  };
-
-  const isCalendarDayActive = (dateValue: string) => {
-    return calendarPickerMode === "holiday"
-      ? settings.holidays.includes(dateValue)
-      : settings.specialOpenings.includes(dateValue);
-  };
+    onSettingsLeaveGuardChange?.(null);
+  }, [onSettingsLeaveGuardChange]);
 
   const statusLabel = (row: ReservationDoc) => {
     const isExpired =
@@ -1401,24 +1335,20 @@ export function AdminReservationsPanel({
 
               {settingsTab === "availability" ? (
                 <SettingsAvailabilityTab
-                  regenerateWeeklySlotAvailability={regenerateWeeklySlotAvailability}
-                  selectedAvailabilitySlots={selectedAvailabilitySlots}
-                  selectedAvailabilityWeekday={selectedAvailabilityWeekday}
-                  setSelectedAvailabilityWeekday={setSelectedAvailabilityWeekday}
-                  setShowCopyConfigModal={setShowCopyConfigModal}
                   settings={settings}
-                  slotReservationCountsByWeekdayTime={slotReservationCountsByWeekdayTime}
-                  toggleWeeklySlotAvailability={toggleWeeklySlotAvailability}
+                  slots={availabilitySlots}
+                  bookedByWeekdayTime={slotReservationCountsByWeekdayTime}
+                  toggleSlot={toggleWeeklySlotAvailability}
+                  setSlotEverywhere={setSlotEverywhere}
                 />
               ) : null}
 
               {settingsTab === "exceptions" ? (
-              <SettingsExceptionsTab
-                openCalendarPicker={openCalendarPicker}
-                removeHoliday={removeHoliday}
-                removeSpecialOpening={removeSpecialOpening}
-                settings={settings}
-              />
+                <SettingsExceptionsTab
+                  settings={settings}
+                  reservationsByDate={activeReservationsByDate}
+                  applySpecialDays={applySpecialDays}
+                />
               ) : null}
 
             </div>
@@ -1426,33 +1356,17 @@ export function AdminReservationsPanel({
 
           {settingsError ? <p className="error-text">{settingsError}</p> : null}
 
-          {hasUnsavedSettingsChanges ? (
-            <div className="admin-savebar" role="region" aria-label="Modifiche non salvate">
-              <span>Modifiche non salvate</span>
-              <button
-                type="button"
-                className="admin-savebar-ghost"
-                disabled={settingsSaving}
-                onClick={discardUnsavedSettingsChanges}
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                className="admin-savebar-save"
-                disabled={settingsSaving}
-                onClick={() => void saveSettings()}
-              >
-                {settingsSaving ? "Salvataggio..." : "Salva"}
-              </button>
-            </div>
-          ) : null}
         </section>
       )}
 
       {settingsToast ? (
         <div className="admin-settings-toast" role="status" aria-live="polite">
-          {settingsToast}
+          <span>{settingsToast}</span>
+          {settingsUndo ? (
+            <button type="button" onClick={undoLastSettingsChange}>
+              Annulla
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -1501,17 +1415,6 @@ export function AdminReservationsPanel({
         />
       ) : null}
 
-      {showCopyConfigModal ? (
-        <CopySettingsModal
-          applyWeeklySlotCopy={applyWeeklySlotCopy}
-          copySourceWeekday={copySourceWeekday}
-          copyTargetWeekdays={copyTargetWeekdays}
-          setCopySourceWeekday={setCopySourceWeekday}
-          setShowCopyConfigModal={setShowCopyConfigModal}
-          toggleCopyTargetWeekday={toggleCopyTargetWeekday}
-        />
-      ) : null}
-
       {!settingsOnly ? (
         <button
           type="button"
@@ -1551,17 +1454,6 @@ export function AdminReservationsPanel({
         />
       ) : null}
 
-      {calendarPickerOpen ? (
-        <SettingsCalendarPickerModal
-          addHolidayByDate={addHolidayByDate}
-          calendarPickerMode={calendarPickerMode}
-          holidayCalendarCells={holidayCalendarCells}
-          holidayMonth={holidayMonth}
-          isCalendarDayActive={isCalendarDayActive}
-          setCalendarPickerOpen={setCalendarPickerOpen}
-          setHolidayMonth={setHolidayMonth}
-        />
-      ) : null}
     </article>
   );
 }
