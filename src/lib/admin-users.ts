@@ -1,8 +1,8 @@
 // Utenti dell'area riservata: tipo condiviso tra pannello e API, e controlli
 // che evitano di restare chiusi fuori (nessuno più con il permesso Utenti).
-// Niente import a runtime: il file gira anche sotto `node --test`.
+// Gira anche sotto `node --test`: gli import a runtime hanno l'estensione .ts.
 
-import type { AdminPermission } from "./admin-permissions";
+import { ADMIN_PERMISSIONS, type AdminPermission } from "./admin-permissions.ts";
 
 export type StaffUser = {
   uid: string;
@@ -72,3 +72,44 @@ export const checkUserChange = ({
   }
   return null;
 };
+
+/**
+ * Accende o spegne un permesso tenendo l'ordine standard. Restituisce null se
+ * spegnerebbe l'ultimo: per togliere l'accesso c'è Disattiva.
+ */
+export const toggleStaffPermission = (
+  perms: readonly AdminPermission[],
+  permission: AdminPermission,
+): AdminPermission[] | null => {
+  if (perms.includes(permission)) {
+    const next = perms.filter((entry) => entry !== permission);
+    return next.length > 0 ? next : null;
+  }
+  return ADMIN_PERMISSIONS.filter(
+    (entry) => entry === permission || perms.includes(entry),
+  );
+};
+
+export type StaffRoleId = "sala" | "cucina" | "gestione";
+
+/** Ruoli veloci di "Aggiungi persona": scorciatoie per i permessi. */
+export const STAFF_ROLES: readonly {
+  id: StaffRoleId;
+  label: string;
+  hint: string;
+  perms: AdminPermission[];
+}[] = [
+  { id: "sala", label: "Sala", hint: "Prenotazioni", perms: ["reservations"] },
+  { id: "cucina", label: "Cucina", hint: "Menu", perms: ["menu"] },
+  { id: "gestione", label: "Gestione", hint: "Tutto", perms: [...ADMIN_PERMISSIONS] },
+];
+
+/** Il ruolo veloce con esattamente questi permessi, se c'è. */
+export const roleForPerms = (
+  perms: readonly AdminPermission[],
+): StaffRoleId | null =>
+  STAFF_ROLES.find(
+    (role) =>
+      role.perms.length === new Set(perms).size &&
+      role.perms.every((perm) => perms.includes(perm)),
+  )?.id ?? null;

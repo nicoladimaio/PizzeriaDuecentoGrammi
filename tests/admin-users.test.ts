@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkUserChange, type StaffUser } from "../src/lib/admin-users.ts";
+import {
+  checkUserChange,
+  roleForPerms,
+  STAFF_ROLES,
+  toggleStaffPermission,
+  type StaffUser,
+} from "../src/lib/admin-users.ts";
 
 const staff = (
   uid: string,
@@ -151,5 +157,34 @@ test("riattivare l'unico titolare disattivato è consentito", () => {
   assert.equal(
     checkUserChange({ actorUid: "zio", targetUid: "socio", users, change: { disabled: false } }),
     null,
+  );
+});
+
+test("toggleStaffPermission aggiunge nell'ordine standard e toglie", () => {
+  assert.deepEqual(toggleStaffPermission(["menu"], "reservations"), ["reservations", "menu"]);
+  assert.deepEqual(toggleStaffPermission(["reservations", "menu"], "reservations"), ["menu"]);
+  assert.deepEqual(toggleStaffPermission(["users", "menu"], "settings"), ["settings", "menu", "users"]);
+});
+
+test("toggleStaffPermission non spegne l'ultimo permesso", () => {
+  assert.equal(toggleStaffPermission(["menu"], "menu"), null);
+});
+
+test("roleForPerms riconosce i ruoli veloci in qualunque ordine", () => {
+  assert.equal(roleForPerms(["reservations"]), "sala");
+  assert.equal(roleForPerms(["menu"]), "cucina");
+  assert.equal(roleForPerms(["users", "menu", "settings", "reservations"]), "gestione");
+  assert.equal(roleForPerms(["menu", "reservations"]), null);
+  assert.equal(roleForPerms([]), null);
+});
+
+test("STAFF_ROLES: Sala, Cucina, Gestione", () => {
+  assert.deepEqual(
+    STAFF_ROLES.map((role) => [role.id, role.label, role.hint]),
+    [
+      ["sala", "Sala", "Prenotazioni"],
+      ["cucina", "Cucina", "Menu"],
+      ["gestione", "Gestione", "Tutto"],
+    ],
   );
 });

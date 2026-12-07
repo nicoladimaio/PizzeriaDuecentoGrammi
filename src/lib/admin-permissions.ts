@@ -14,23 +14,28 @@ export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
 
 export const ADMIN_PERMISSION_LABELS: Record<
   AdminPermission,
-  { label: string; description: string }
+  { label: string; short: string; description: string }
 > = {
   reservations: {
     label: "Prenotazioni",
+    short: "Prenotazioni",
     description:
       "Vedere le richieste, accettare, rifiutare o proporre un altro orario, prenotazioni a mano, arrivi.",
   },
   settings: {
     label: "Impostazioni prenotazioni",
+    // Nome breve per le pastiglie della sezione Utenti.
+    short: "Orari",
     description: "Orari, capienza per fascia, giorni di chiusura ed eccezioni.",
   },
   menu: {
     label: "Menu",
+    short: "Menu",
     description: "Piatti, categorie, ingredienti, foto e traduzioni.",
   },
   users: {
     label: "Utenti",
+    short: "Utenti",
     description: "Creare, modificare e disattivare utenti e i loro permessi.",
   },
 };
