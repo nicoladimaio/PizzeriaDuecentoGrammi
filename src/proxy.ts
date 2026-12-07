@@ -5,8 +5,9 @@ export default createMiddleware(routing);
 
 export const config = {
   // Solo le pagine tradotte (vedi LOCALIZED_PATHS), con o senza prefisso lingua.
-  // Home, privacy, area riservata e API non passano di qui.
+  // Privacy, area riservata e API non passano di qui.
   matcher: [
+    "/",
     "/menu",
     "/prenotazioni",
     "/prenotazioni/:path*",

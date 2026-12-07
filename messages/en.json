@@ -4,7 +4,9 @@
     "menuDescription": "Discover the full menu of Duecento Grammi in Marcianise: classic and gourmet pizzas, handmade fried starters, desserts and drinks.",
     "bookingTitle": "Book a Table | Duecento Grammi Marcianise",
     "bookingDescription": "Book your table online at Duecento Grammi in Marcianise and receive your booking confirmation by email.",
-    "confirmedTitle": "Booking request sent | Duecento Grammi"
+    "confirmedTitle": "Booking request sent | Duecento Grammi",
+    "homeTitle": "Duecento Grammi | Gourmet Pizzeria in Marcianise",
+    "homeDescription": "Gourmet pizzeria in Marcianise, near Caserta. Pizzas with selected ingredients, light doughs, handmade fried starters and online booking."
   },
   "Menu": {
     "menu": "Menu",
@@ -238,5 +240,19 @@
         "notPossibleText": "This booking has already been cancelled, was not confirmed or is in the past."
       }
     }
+  },
+  "Home": {
+    "tagline": "Contemporary identity, authentic taste.",
+    "menu": "Menu",
+    "book": "Book a table",
+    "signatures": "Our signature pizzas",
+    "discoverMenu": "Discover the menu",
+    "contacts": "Address and contacts",
+    "hours": "Opening hours",
+    "callForHours": "Call us for opening hours",
+    "follow": "Follow us",
+    "previous": "Previous dish",
+    "next": "Next dish",
+    "empty": "No featured dishes at the moment."
   }
 }

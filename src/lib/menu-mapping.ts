@@ -225,30 +225,47 @@ export const buildPublicMenu = (
   };
 };
 
-/** Piatti "firma" (specialità visibili) per la home, in italiano. */
-export const buildFeaturedDishes = (items: RawDoc[]): FeaturedDish[] =>
+/** Piatti "firma" (specialità visibili) per la home, nella lingua scelta. */
+export const buildFeaturedDishes = (
+  items: RawDoc[],
+  locale = "it",
+): FeaturedDish[] =>
   items
     .map((doc) => {
       const raw = doc.data as RawMenuItemDoc;
-      const name = normalizeText(raw.nome ?? raw.Nome);
-      if (!name || !parseVisible(raw)) return null;
+      const italianName = normalizeText(raw.nome ?? raw.Nome);
+      if (!italianName || !parseVisible(raw)) return null;
       if (!(raw.specialita ?? raw.special)) return null;
+      // Traduzione solo se aggiornata rispetto all'italiano attuale.
+      const translation =
+        locale === "it" ? null : getFreshMenuItemTranslation(raw, locale);
       return {
         id: doc.id,
-        name,
+        name: translation?.nome || italianName,
+        sortName: italianName,
         // Senza ingredienti si mostra la descrizione.
-        ingredients: featuredDishText({
-          ingredients: normalizeText(raw.ingredienti ?? raw.Ingredienti),
-          description: normalizeText(raw.descrizione ?? raw.Descrizione),
-        }),
+        ingredients: featuredDishText(
+          translation
+            ? {
+                ingredients: translation.ingredienti,
+                description: translation.descrizione,
+              }
+            : {
+                ingredients: normalizeText(raw.ingredienti ?? raw.Ingredienti),
+                description: normalizeText(raw.descrizione ?? raw.Descrizione),
+              },
+        ),
         image: normalizeImage(normalizeText(raw.immagine ?? raw.Immagine)),
         order: parseOrder(raw),
       };
     })
-    .filter((entry): entry is FeaturedDish & { order: number } => Boolean(entry))
+    .filter(
+      (entry): entry is FeaturedDish & { order: number; sortName: string } =>
+        Boolean(entry),
+    )
     .sort((a, b) => {
       const orderDiff = a.order - b.order;
       if (orderDiff !== 0) return orderDiff;
-      return a.name.localeCompare(b.name, "it");
+      return a.sortName.localeCompare(b.sortName, "it");
     })
-    .map(({ order: _order, ...dish }) => dish);
+    .map(({ order: _order, sortName: _sortName, ...dish }) => dish);

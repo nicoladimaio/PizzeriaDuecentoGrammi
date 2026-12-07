@@ -16,7 +16,13 @@ const subscribeToMinutes = (onChange: () => void) => {
 const getCurrentMinute = () => Math.floor(Date.now() / 60_000);
 const getServerMinute = () => null;
 
-export function OpeningStatus({ hours }: { hours: OpeningHours }) {
+export function OpeningStatus({
+  hours,
+  locale = "it",
+}: {
+  hours: OpeningHours;
+  locale?: string;
+}) {
   const minute = useSyncExternalStore(
     subscribeToMinutes,
     getCurrentMinute,
@@ -24,7 +30,11 @@ export function OpeningStatus({ hours }: { hours: OpeningHours }) {
   );
   if (minute === null) return null;
 
-  const status = getOpeningStatus(hours, getRomeNow(new Date(minute * 60_000)));
+  const status = getOpeningStatus(
+    hours,
+    getRomeNow(new Date(minute * 60_000)),
+    locale,
+  );
   if (!status) return null;
 
   return (

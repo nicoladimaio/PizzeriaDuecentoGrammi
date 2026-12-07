@@ -50,8 +50,8 @@ const getCachedPublicMenu = unstable_cache(
 );
 
 const getCachedFeaturedDishes = unstable_cache(
-  async (): Promise<FeaturedDish[]> =>
-    buildFeaturedDishes((await readMenuDocs()).items),
+  async (locale: string): Promise<FeaturedDish[]> =>
+    buildFeaturedDishes((await readMenuDocs()).items, locale),
   ["home-featured-dishes"],
   cacheOptions,
 );
@@ -59,5 +59,8 @@ const getCachedFeaturedDishes = unstable_cache(
 export const getPublicMenu = (locale: string) =>
   tolerateBuildErrors(() => getCachedPublicMenu(locale), `menu ${locale}`);
 
-export const getFeaturedDishes = () =>
-  tolerateBuildErrors(getCachedFeaturedDishes, "piatti in evidenza");
+export const getFeaturedDishes = (locale = "it") =>
+  tolerateBuildErrors(
+    () => getCachedFeaturedDishes(locale),
+    `piatti in evidenza ${locale}`,
+  );

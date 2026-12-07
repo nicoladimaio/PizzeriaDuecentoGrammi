@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
+import { splitLocalePath } from "@/lib/locale-path";
 
 // Nella home l'header compare solo dopo aver scorso un po' (sopra c'è il video).
 const subscribeToScroll = (onChange: () => void) => {
@@ -15,7 +16,8 @@ const isScrolledOnServer = () => false;
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isReservedArea = pathname.startsWith("/riservato");
-  const isHome = pathname === "/";
+  // La home è "/" in italiano e "/en", "/fr"... nelle altre lingue.
+  const isHome = splitLocalePath(pathname).path === "/";
   const scrolled = useSyncExternalStore(
     subscribeToScroll,
     isScrolledPastTop,

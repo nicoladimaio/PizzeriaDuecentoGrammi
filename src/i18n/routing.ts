@@ -15,4 +15,4 @@ export const routing = defineRouting({
 export type AppLocale = (typeof routing.locales)[number];
 
 /** Pagine tradotte: solo queste passano dal proxy di next-intl. */
-export const LOCALIZED_PATHS = ["/menu", "/prenotazioni"] as const;
+export const LOCALIZED_PATHS = ["/", "/menu", "/prenotazioni"] as const;

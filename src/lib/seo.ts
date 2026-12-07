@@ -34,7 +34,9 @@ const OG_LOCALES: Record<string, string> = {
 };
 
 const localizedUrl = (path: string, locale: string) =>
-  locale === "it" ? `${SITE_URL}${path}` : `${SITE_URL}/${locale}${path}`;
+  locale === "it"
+    ? `${SITE_URL}${path}`
+    : `${SITE_URL}/${locale}${path === "/" ? "" : path}`;
 
 export const buildPageMetadata = ({
   description,

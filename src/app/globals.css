@@ -6416,94 +6416,6 @@ p {
   }
 }
 
-/* Selettore lingua: globo nella barra del menu */
-.language-menu {
-  position: relative;
-}
-
-.language-menu summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.language-menu summary::-webkit-details-marker {
-  display: none;
-}
-
-.language-menu[open] summary {
-  border-color: var(--qr-ink);
-}
-
-.language-menu-list {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 70;
-  display: grid;
-  min-width: 160px;
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid var(--qr-line);
-  background: var(--qr-surface);
-  box-shadow: 0 12px 28px rgba(15, 30, 40, 0.16);
-}
-
-.language-menu-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 8px;
-  color: var(--qr-ink);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.language-menu-option img {
-  width: 20px;
-  height: auto;
-  border-radius: 2px;
-}
-
-.language-menu-option:hover,
-.language-menu-option.active {
-  background: rgba(15, 30, 40, 0.06);
-  font-weight: 700;
-}
-
-/* Selettore lingua: sigle in cima al modulo di prenotazione */
-.language-inline {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 2px;
-  padding-top: 0.2rem;
-}
-
-.language-inline-option {
-  padding: 0.2rem 0.4rem;
-  border-radius: 6px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--muted, #6b7c85);
-  text-decoration: none;
-}
-
-.language-inline-option + .language-inline-option::before {
-  content: "·";
-  margin-right: 0.4rem;
-  margin-left: -0.2rem;
-  color: var(--muted, #6b7c85);
-  font-weight: 400;
-}
-
-.language-inline-option.active {
-  color: var(--ink, #183240);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Anti-spam prenotazioni */
 .booking-honeypot {
   position: absolute;
@@ -6643,15 +6555,6 @@ p {
 
 .reservation-card-head {
   flex-wrap: wrap;
-}
-
-.language-menu-trigger {
-  width: auto;
-  gap: 4px;
-  padding: 0 8px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
 }
 
 /* --- Sezione Utenti dell'area riservata ---
@@ -8488,4 +8391,114 @@ ul.admin-list.admin-list-card {
 .admin-card-head-note {
   font-weight: 500;
   color: var(--muted);
+}
+
+.home-signature-cta-wrap .home-cta {
+  text-transform: uppercase;
+}
+
+/* Bandierina della lingua: in alto a destra nell'header (barra scura) e nella
+   barra del menu (fondo chiaro). Tendina con le 5 lingue. */
+.lang-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.lang-menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.lang-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.lang-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lang-menu[open] .lang-menu-trigger,
+.lang-menu-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.lang-menu-light .lang-menu-trigger {
+  border-color: var(--qr-line, rgba(15, 30, 40, 0.14));
+  background: var(--qr-surface, #fff);
+  color: var(--qr-ink, var(--ink));
+}
+
+.lang-menu-light[open] .lang-menu-trigger,
+.lang-menu-light .lang-menu-trigger:hover {
+  border-color: var(--qr-ink, var(--ink));
+}
+
+.lang-flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.lang-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 140;
+  display: grid;
+  min-width: 176px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 30, 40, 0.1);
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(15, 30, 40, 0.22);
+}
+
+.lang-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.lang-menu-option:hover {
+  background: rgba(15, 30, 40, 0.05);
+}
+
+.lang-menu-option.active {
+  background: #e3efed;
+  font-weight: 700;
+}
+
+.lang-menu-option.active::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--accent);
+}
+
+/* Nell'header la bandierina sta dopo i link, sempre visibile. */
+.topbar-inner .main-nav {
+  margin-left: auto;
+}
+
+/* Nel menu la bandierina sta nella barra del menu, che resta in alto: niente doppione. */
+.topbar-scrolls .lang-menu {
+  display: none;
 }

@@ -4,7 +4,9 @@
     "menuDescription": "Die komplette Speisekarte von Duecento Grammi in Marcianise: klassische und Gourmet-Pizzen, hausgemachte frittierte Vorspeisen, Desserts und Getränke.",
     "bookingTitle": "Tisch reservieren | Duecento Grammi Marcianise",
     "bookingDescription": "Reservieren Sie online Ihren Tisch bei Duecento Grammi in Marcianise und erhalten Sie die Bestätigung per E-Mail.",
-    "confirmedTitle": "Reservierungsanfrage gesendet | Duecento Grammi"
+    "confirmedTitle": "Reservierungsanfrage gesendet | Duecento Grammi",
+    "homeTitle": "Duecento Grammi | Gourmet-Pizzeria in Marcianise",
+    "homeDescription": "Gourmet-Pizzeria in Marcianise bei Caserta. Pizzen mit ausgewählten Zutaten, leichter Teig, hausgemachte frittierte Spezialitäten und Online-Reservierung."
   },
   "Menu": {
     "menu": "Speisekarte",
@@ -238,5 +240,19 @@
         "notPossibleText": "Diese Reservierung ist bereits storniert, wurde nicht bestätigt oder liegt in der Vergangenheit."
       }
     }
+  },
+  "Home": {
+    "tagline": "Zeitgemäße Identität, authentischer Geschmack.",
+    "menu": "Speisekarte",
+    "book": "Tisch reservieren",
+    "signatures": "Unsere Signature-Pizzen",
+    "discoverMenu": "Zur Speisekarte",
+    "contacts": "Adresse und Kontakt",
+    "hours": "Öffnungszeiten",
+    "callForHours": "Ruf uns an für die Öffnungszeiten",
+    "follow": "Folge uns",
+    "previous": "Vorheriges Gericht",
+    "next": "Nächstes Gericht",
+    "empty": "Derzeit keine empfohlenen Gerichte."
   }
 }

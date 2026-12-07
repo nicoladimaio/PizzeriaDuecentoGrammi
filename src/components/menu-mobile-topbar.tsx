@@ -37,7 +37,7 @@ export function MenuMobileTopbar({
         </div>
 
         <div className="qr-topbar-actions">
-          <LanguageSwitcher variant="menu" />
+          <LanguageSwitcher />
 
           <button
             type="button"

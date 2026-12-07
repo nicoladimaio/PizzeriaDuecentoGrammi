@@ -12,7 +12,20 @@ type FeaturedSlide = {
 };
 
 /** Piatti "firma" della home: arrivano già pronti dal server (lib/public-menu.ts). */
-export function HomeFeaturedStrip({ items }: { items: FeaturedDish[] }) {
+type FeaturedStripLabels = {
+  list: string;
+  previous: string;
+  next: string;
+  empty: string;
+};
+
+export function HomeFeaturedStrip({
+  items,
+  labels,
+}: {
+  items: FeaturedDish[];
+  labels: FeaturedStripLabels;
+}) {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const stripRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<Array<HTMLElement | null>>([]);
@@ -185,7 +198,7 @@ export function HomeFeaturedStrip({ items }: { items: FeaturedDish[] }) {
   if (items.length === 0) {
     return (
       <div className="home-featured-empty">
-        Nessun elemento in evidenza al momento.
+        {labels.empty}
       </div>
     );
   }
@@ -196,7 +209,7 @@ export function HomeFeaturedStrip({ items }: { items: FeaturedDish[] }) {
         type="button"
         className="home-featured-desktop-nav home-featured-desktop-nav-left"
         onClick={() => moveBy("prev")}
-        aria-label="Elemento precedente"
+        aria-label={labels.previous}
       >
         <span aria-hidden>‹</span>
       </button>
@@ -204,7 +217,7 @@ export function HomeFeaturedStrip({ items }: { items: FeaturedDish[] }) {
         ref={stripRef}
         className="home-featured-strip"
         role="list"
-        aria-label="Le nostre firme"
+        aria-label={labels.list}
       >
         {slides.map((slide, index) => (
           <article
@@ -241,7 +254,7 @@ export function HomeFeaturedStrip({ items }: { items: FeaturedDish[] }) {
         type="button"
         className="home-featured-desktop-nav home-featured-desktop-nav-right"
         onClick={() => moveBy("next")}
-        aria-label="Elemento successivo"
+        aria-label={labels.next}
       >
         <span aria-hidden>›</span>
       </button>

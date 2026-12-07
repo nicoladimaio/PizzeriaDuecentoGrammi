@@ -2,10 +2,11 @@ import type { MetadataRoute } from "next";
 import { LOCALIZED_PATHS, routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
 
+// La home in inglese è /en, non /en/.
 const localizedUrl = (path: string, locale: string) =>
   locale === routing.defaultLocale
     ? `${SITE_URL}${path}`
-    : `${SITE_URL}/${locale}${path}`;
+    : `${SITE_URL}/${locale}${path === "/" ? "" : path}`;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
@@ -16,7 +17,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: localizedUrl(path, locale),
         lastModified,
         changeFrequency: "weekly" as const,
-        priority: locale === routing.defaultLocale ? 0.9 : 0.7,
+        priority:
+          path === "/"
+            ? locale === routing.defaultLocale
+              ? 1
+              : 0.8
+            : locale === routing.defaultLocale
+              ? 0.9
+              : 0.7,
         alternates: {
           languages: Object.fromEntries(
             routing.locales.map((entry) => [entry, localizedUrl(path, entry)]),
@@ -26,12 +34,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   return [
-    {
-      url: `${SITE_URL}/`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
     ...localizedEntries,
     {
       url: `${SITE_URL}/privacy`,

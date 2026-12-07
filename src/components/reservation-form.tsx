@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   TURNSTILE_SITE_KEY,
   TurnstileWidget,
@@ -485,7 +484,6 @@ export function ReservationForm() {
         <h2 id="prenota-title" className="section-title">
           {t("title")}
         </h2>
-        <LanguageSwitcher variant="inline" />
       </div>
       <p className="section-subtitle">{t("subtitle")}</p>
 

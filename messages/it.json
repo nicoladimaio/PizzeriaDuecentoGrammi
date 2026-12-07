@@ -4,7 +4,9 @@
     "menuDescription": "Scopri il menu completo di Duecento Grammi a Marcianise. Pizze classiche, gourmet, fritti artigianali, dolci e bevande.",
     "bookingTitle": "Prenota un Tavolo | Duecento Grammi Marcianise",
     "bookingDescription": "Prenota online il tuo tavolo da Duecento Grammi a Marcianise. Ricevi conferma della prenotazione direttamente via email.",
-    "confirmedTitle": "Prenotazione confermata | Duecento Grammi"
+    "confirmedTitle": "Prenotazione confermata | Duecento Grammi",
+    "homeTitle": "Duecento Grammi | Pizzeria Gourmet a Marcianise",
+    "homeDescription": "Pizzeria gourmet a Marcianise. Pizze con ingredienti selezionati, impasti leggeri, fritti artigianali e prenotazione online. Scopri il menu di Duecento Grammi."
   },
   "Menu": {
     "menu": "Menu",
@@ -238,5 +240,19 @@
         "notPossibleText": "Questa prenotazione risulta già annullata, non confermata oppure è già passata."
       }
     }
+  },
+  "Home": {
+    "tagline": "Identità contemporanea, gusto autentico.",
+    "menu": "Menu",
+    "book": "Prenota un tavolo",
+    "signatures": "Le nostre firme",
+    "discoverMenu": "Scopri il menu",
+    "contacts": "Indirizzo e contatti",
+    "hours": "Orari",
+    "callForHours": "Chiamaci per gli orari",
+    "follow": "Seguici",
+    "previous": "Piatto precedente",
+    "next": "Piatto successivo",
+    "empty": "Nessun piatto in evidenza al momento."
   }
 }

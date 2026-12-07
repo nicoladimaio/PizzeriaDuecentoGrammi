@@ -4,7 +4,9 @@
     "menuDescription": "Descubre la carta completa de Duecento Grammi en Marcianise: pizzas clásicas y gourmet, fritos artesanales, postres y bebidas.",
     "bookingTitle": "Reservar mesa | Duecento Grammi Marcianise",
     "bookingDescription": "Reserva tu mesa online en Duecento Grammi, en Marcianise, y recibe la confirmación de la reserva por correo electrónico.",
-    "confirmedTitle": "Solicitud de reserva enviada | Duecento Grammi"
+    "confirmedTitle": "Solicitud de reserva enviada | Duecento Grammi",
+    "homeTitle": "Duecento Grammi | Pizzería gourmet en Marcianise",
+    "homeDescription": "Pizzería gourmet en Marcianise, cerca de Caserta. Pizzas con ingredientes seleccionados, masas ligeras, fritos artesanales y reserva online."
   },
   "Menu": {
     "menu": "Carta",
@@ -238,5 +240,19 @@
         "notPossibleText": "Esta reserva ya está cancelada, no está confirmada o ya ha pasado."
       }
     }
+  },
+  "Home": {
+    "tagline": "Identidad contemporánea, sabor auténtico.",
+    "menu": "Carta",
+    "book": "Reservar mesa",
+    "signatures": "Nuestras pizzas de autor",
+    "discoverMenu": "Descubre la carta",
+    "contacts": "Dirección y contacto",
+    "hours": "Horario",
+    "callForHours": "Llámanos para conocer el horario",
+    "follow": "Síguenos",
+    "previous": "Plato anterior",
+    "next": "Plato siguiente",
+    "empty": "Ningún plato destacado por ahora."
   }
 }

@@ -1,4 +1,4 @@
-import { addDaysToDateKey, getWeekdayOfDateKey } from "@/lib/rome-time";
+import { addDaysToDateKey, getWeekdayOfDateKey } from "./rome-time.ts";
 
 // Orari del locale ricavati dalle impostazioni prenotazioni del pannello, così
 // footer della home e dati per Google seguono giorni di chiusura e ferie.
@@ -45,6 +45,92 @@ const MONTHS = [
 /** Da lunedì a domenica, l'ordine in cui si leggono gli orari. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
+// Le altre lingue: nomi di giorni e mesi dal browser/server (Intl), frasi qui.
+// L'italiano resta con le sue frasi scritte a mano (elisioni, plurali).
+const PHRASES: Record<
+  string,
+  {
+    closedOne: (day: string) => string;
+    closedMany: (days: string[], list: (items: string[]) => string) => string;
+    closures: string;
+    openings: string;
+    openNow: string;
+    opensAt: (time: string) => string;
+    closedToday: string;
+  }
+> = {
+  en: {
+    closedOne: (day) => `Closed on ${day}`,
+    closedMany: (days, list) => `Closed on ${list(days)}`,
+    closures: "Closed",
+    openings: "Special opening",
+    openNow: "Open now",
+    opensAt: (time) => `Open tonight from ${time}`,
+    closedToday: "Closed today",
+  },
+  fr: {
+    closedOne: (day) => `Fermé le ${day}`,
+    closedMany: (days, list) => `Fermé ${list(days.map((day) => `le ${day}`))}`,
+    closures: "Fermé",
+    openings: "Ouverture exceptionnelle",
+    openNow: "Ouvert maintenant",
+    opensAt: (time) => `Ouvert ce soir dès ${time}`,
+    closedToday: "Fermé aujourd'hui",
+  },
+  es: {
+    closedOne: (day) => `Cerrado los ${pluralEs(day)}`,
+    closedMany: (days, list) => `Cerrado los ${list(days.map(pluralEs))}`,
+    closures: "Cerrado",
+    openings: "Apertura especial",
+    openNow: "Abierto ahora",
+    opensAt: (time) => `Abierto esta noche desde las ${time}`,
+    closedToday: "Hoy cerrado",
+  },
+  de: {
+    closedOne: (day) => `${day} Ruhetag`,
+    closedMany: (days, list) => `${list(days)} Ruhetag`,
+    closures: "Geschlossen",
+    openings: "Sonderöffnung",
+    openNow: "Jetzt geöffnet",
+    opensAt: (time) => `Heute ab ${time} Uhr geöffnet`,
+    closedToday: "Heute geschlossen",
+  },
+};
+
+/** "lunes" resta "lunes", "sábado" diventa "sábados". */
+const pluralEs = (day: string) => (day.endsWith("s") ? day : `${day}s`);
+
+const phrasesFor = (locale: string) =>
+  locale === "it" ? null : (PHRASES[locale] ?? PHRASES.en);
+
+// 2026-01-04 è una domenica: 4 + n dà il giorno n della settimana.
+const weekdayName = (day: number, locale: string, style: "short" | "long") =>
+  new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" })
+    .format(new Date(Date.UTC(2026, 0, 4 + day)))
+    .replace(/\.$/, "");
+
+const listOf = (locale: string) => (items: string[]) =>
+  new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
+
+const dateKeyToUtc = (dateKey: string) => {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+};
+
+/** Intervallo di date nella lingua, con spazi normali al posto di quelli sottili. */
+const formatDateRange = ([start, end]: [string, string], locale: string) => {
+  const format = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const text =
+    start === end
+      ? format.format(dateKeyToUtc(start))
+      : format.formatRange(dateKeyToUtc(start), dateKeyToUtc(end));
+  return text.replace(/[\u2009\u202f]/g, " ");
+};
+
 export const formatMinutes = (minutes: number): string => {
   const normalized = ((minutes % 1440) + 1440) % 1440;
   const hours = String(Math.floor(normalized / 60)).padStart(2, "0");
@@ -55,7 +141,12 @@ const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1);
 
 /** [2,3,4,5,6,0] → "Mar - Dom"; giorni non consecutivi → "Lun, Mer - Dom". */
-export const describeWorkingDays = (workingDays: number[]): string => {
+export const describeWorkingDays = (
+  workingDays: number[],
+  locale = "it",
+): string => {
+  const short = (day: number) =>
+    locale === "it" ? DAY_SHORT[day] : capitalize(weekdayName(day, locale, "short"));
   const open = WEEK_ORDER.filter((day) => workingDays.includes(day));
   if (open.length === 0) return "";
 
@@ -77,18 +168,27 @@ export const describeWorkingDays = (workingDays: number[]): string => {
   return ranges
     .map((range) =>
       range.length === 1
-        ? DAY_SHORT[range[0]]
-        : `${DAY_SHORT[range[0]]} - ${DAY_SHORT[range.at(-1) as number]}`,
+        ? short(range[0])
+        : `${short(range[0])} - ${short(range.at(-1) as number)}`,
     )
     .join(", ");
 };
 
 /** [1] → "Lunedì chiuso"; [1,2] → "Lunedì e martedì chiusi". */
-export const describeClosedDays = (workingDays: number[]): string => {
-  const closed = WEEK_ORDER.filter((day) => !workingDays.includes(day)).map(
-    (day) => DAY_LONG[day],
-  );
-  if (closed.length === 0) return "";
+export const describeClosedDays = (
+  workingDays: number[],
+  locale = "it",
+): string => {
+  const closedDays = WEEK_ORDER.filter((day) => !workingDays.includes(day));
+  if (closedDays.length === 0) return "";
+  const phrases = phrasesFor(locale);
+  if (phrases) {
+    const names = closedDays.map((day) => weekdayName(day, locale, "long"));
+    return names.length === 1
+      ? phrases.closedOne(names[0])
+      : phrases.closedMany(names, listOf(locale));
+  }
+  const closed = closedDays.map((day) => DAY_LONG[day]);
   if (closed.length === 1) return `${capitalize(closed[0])} chiuso`;
   const list = `${closed.slice(0, -1).join(", ")} e ${closed.at(-1)}`;
   return `${capitalize(list)} chiusi`;
@@ -138,21 +238,31 @@ export const describeUpcomingExceptions = (
   hours: OpeningHours,
   todayKey: string,
   withinDays = 14,
+  locale = "it",
 ): string[] => {
   const horizon = addDaysToDateKey(todayKey, withinDays);
+  const phrases = phrasesFor(locale);
+  const closedText = (range: [string, string]) =>
+    phrases
+      ? `${phrases.closures}: ${formatDateRange(range, locale)}`
+      : `Chiusi ${describeRange(range)}`;
+  const openText = (range: [string, string]) =>
+    phrases
+      ? `${phrases.openings}: ${formatDateRange(range, locale)}`
+      : `Aperti straordinariamente ${describeRange(range)}`;
   const relevant = ([start, end]: [string, string]) =>
     end >= todayKey && start <= horizon;
 
   const closures = toRanges(hours.holidays)
     .filter(relevant)
-    .map((range) => `Chiusi ${describeRange(range)}`);
+    .map(closedText);
   const openings = toRanges(
     hours.specialOpenings.filter(
       (date) => !hours.workingDays.includes(getWeekdayOfDateKey(date)),
     ),
   )
     .filter(relevant)
-    .map((range) => `Aperti straordinariamente ${describeRange(range)}`);
+    .map(openText);
 
   return [...closures, ...openings];
 };
@@ -167,7 +277,10 @@ export const isOpenOn = (hours: OpeningHours, dateKey: string): boolean =>
 export const getOpeningStatus = (
   hours: OpeningHours,
   now: { dateKey: string; minutes: number },
+  locale = "it",
 ): { kind: "open" | "opens-later" | "closed-today"; text: string } | null => {
+  const phrases = phrasesFor(locale);
+  const openNow = phrases?.openNow ?? "Aperti ora";
   // Dopo mezzanotte si è ancora nel servizio della sera prima.
   const yesterday = addDaysToDateKey(now.dateKey, -1);
   if (
@@ -175,20 +288,25 @@ export const getOpeningStatus = (
     now.minutes < hours.closeMinutes - 1440 &&
     isOpenOn(hours, yesterday)
   ) {
-    return { kind: "open", text: "Aperti ora" };
+    return { kind: "open", text: openNow };
   }
 
   if (!isOpenOn(hours, now.dateKey)) {
-    return { kind: "closed-today", text: "Oggi siamo chiusi" };
+    return {
+      kind: "closed-today",
+      text: phrases?.closedToday ?? "Oggi siamo chiusi",
+    };
   }
   if (now.minutes < hours.openMinutes) {
     return {
       kind: "opens-later",
-      text: `Aperti stasera dalle ${formatMinutes(hours.openMinutes)}`,
+      text: phrases
+        ? phrases.opensAt(formatMinutes(hours.openMinutes))
+        : `Aperti stasera dalle ${formatMinutes(hours.openMinutes)}`,
     };
   }
   if (now.minutes < hours.closeMinutes) {
-    return { kind: "open", text: "Aperti ora" };
+    return { kind: "open", text: openNow };
   }
   return null;
 };
