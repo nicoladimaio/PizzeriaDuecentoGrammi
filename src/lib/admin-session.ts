@@ -8,43 +8,16 @@ import {
   readPermissions,
   type AdminPermission,
 } from "@/lib/admin-permissions";
+import { createActivityStore } from "@/lib/admin-activity";
 
-export const ADMIN_INACTIVITY_LIMIT_MS = 2 * 60 * 60 * 1000;
+export { ADMIN_INACTIVITY_LIMIT_MS } from "@/lib/admin-activity";
 
-const STORAGE_KEY = "dg-admin-last-activity";
-// mousemove e scroll scattano di continuo: basta aggiornare ogni tanto.
-const WRITE_THROTTLE_MS = 30 * 1000;
+const activity = createActivityStore(() => window.localStorage);
 
-let lastWrite = 0;
-
-const readLastActivity = (): number | null => {
-  try {
-    const value = Number(window.localStorage.getItem(STORAGE_KEY));
-    return Number.isFinite(value) && value > 0 ? value : null;
-  } catch {
-    return null;
-  }
-};
-
-export const markAdminActivity = (force = false) => {
-  const now = Date.now();
-  if (!force && now - lastWrite < WRITE_THROTTLE_MS) return;
-  lastWrite = now;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, String(now));
-  } catch {
-    // Archiviazione non disponibile (es. navigazione privata bloccata).
-  }
-};
+export const markAdminActivity = (force = false) => activity.mark(force);
 
 /** Vero se non c'è attività registrata o se l'ultima è troppo vecchia. */
-export const isAdminSessionExpired = (): boolean => {
-  const lastActivity = readLastActivity();
-  return (
-    lastActivity === null ||
-    Date.now() - lastActivity > ADMIN_INACTIVITY_LIMIT_MS
-  );
-};
+export const isAdminSessionExpired = (): boolean => activity.isExpired();
 
 // Uscita volontaria (tasto Esci) in corso: chi controlla la sessione non deve
 // navigare per conto suo, altrimenti due navigazioni si contendono la pagina.
@@ -62,12 +35,7 @@ export const resetAdminLoggingOut = () => {
 };
 
 export const signOutAdmin = async (auth: Auth) => {
-  lastWrite = 0;
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // ignora
-  }
+  activity.clear();
   await signOut(auth);
 };
 

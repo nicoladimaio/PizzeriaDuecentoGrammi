@@ -103,7 +103,10 @@ export function AdminLoginForm() {
         return;
       }
 
-      window.location.replace("/riservato/dashboard");
+      // Senza ricaricare la pagina: se il browser non salva i dati del sito
+      // (cookie bloccati, browser dentro alcune app) l'accesso resta in memoria
+      // e un ricaricamento lo perderebbe.
+      router.replace("/riservato/dashboard");
     } catch {
       setError("Credenziali non valide.");
       setLoading(false);
