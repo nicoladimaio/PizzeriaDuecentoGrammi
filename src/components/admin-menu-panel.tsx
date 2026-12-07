@@ -65,6 +65,10 @@ import { MenuEditDishModal } from "@/components/admin-menu/edit-dish-modal";
 import { MenuQuickIngredientModal } from "@/components/admin-menu/quick-ingredient-modal";
 import { MenuReorderOverlay } from "@/components/admin-menu/reorder-overlay";
 import { AdminPageHead } from "@/components/admin-page-head";
+import { AdminRowMenu } from "@/components/admin-row-menu";
+import { AdminSegmented } from "@/components/admin-segmented";
+import { AdminUiIcon } from "@/components/admin-ui-icon";
+import { searchDishes } from "@/lib/admin-menu-search";
 
 export function AdminMenuPanel() {
   const [items, setItems] = useState<AdminMenuItem[]>([]);
@@ -78,7 +82,7 @@ export function AdminMenuPanel() {
   const [error, setError] = useState<string | null>(null);
   const [itemToggleUndoToast, setItemToggleUndoToast] =
     useState<ItemToggleUndoToast | null>(null);
-  const [fabOpen, setFabOpen] = useState(false);
+  const [dishSearch, setDishSearch] = useState("");
   const [ingredientSearch, setIngredientSearch] = useState("");
 
   const [menuSubview, setMenuSubview] = useState<"dishes" | "ingredients" | "translations">(
@@ -503,6 +507,17 @@ export function AdminMenuPanel() {
       return a.nome.localeCompare(b.nome, "it");
     });
   }, [itemsByCategory, activeCategory]);
+
+  // Con testo nella ricerca: piatti di tutte le categorie, in ordine di nome.
+  const searchedItems = useMemo(
+    () =>
+      dishSearch.trim()
+        ? searchDishes(items, dishSearch).sort((a, b) =>
+            a.nome.localeCompare(b.nome, "it"),
+          )
+        : null,
+    [items, dishSearch],
+  );
 
   const filteredIngredients = useMemo(() => {
     let result = ingredients;
@@ -1450,6 +1465,12 @@ export function AdminMenuPanel() {
     setShowReorderMode(true);
   };
 
+  const onlineCount = items.filter((item) => item.visible).length;
+  const onlineCategoriesCount = visibleCategories.filter(
+    (name) => categoryVisibilityByName[name.toLowerCase()] ?? true,
+  ).length;
+  const menuSubtitle = `${onlineCount} piatti online in ${onlineCategoriesCount} categorie`;
+
   return (
     <section
       className={
@@ -1458,7 +1479,57 @@ export function AdminMenuPanel() {
           : "admin-shell"
       }
     >
-      <AdminPageHead title="Menu" />
+      <AdminPageHead
+        title="Menu"
+        subtitle={menuSubtitle}
+        actions={
+          <>
+            <AdminSegmented
+              label="Sezione del menu"
+              value={menuSubview}
+              options={[
+                { value: "dishes", label: "Piatti" },
+                { value: "ingredients", label: "Ingredienti" },
+                { value: "translations", label: "Traduzioni" },
+              ]}
+              onChange={setMenuSubview}
+            />
+            {menuSubview === "dishes" ? (
+              <>
+                <AdminRowMenu
+                  label="Altre azioni del menu"
+                  items={[
+                    { label: "Nuovo piatto", onSelect: openNewDishModal },
+                    { label: "Categorie", onSelect: openCategoryManager },
+                    {
+                      label: "Riordina i piatti",
+                      onSelect: openReorderModal,
+                      disabled: !activeCategory || visibleItems.length <= 1,
+                    },
+                  ]}
+                />
+                <button
+                  type="button"
+                  className="btn-primary admin-btn-sm admin-hide-phone"
+                  onClick={openNewDishModal}
+                >
+                  <AdminUiIcon name="plus" />
+                  Nuovo piatto
+                </button>
+              </>
+            ) : null}
+            {menuSubview === "ingredients" ? (
+              <AdminRowMenu
+                label="Altre azioni degli ingredienti"
+                items={[
+                  { label: "Nuovo ingrediente", onSelect: () => setShowIngredientModal(true) },
+                  { label: "Filtra allergeni", onSelect: () => setShowAllergenFilters(true) },
+                ]}
+              />
+            ) : null}
+          </>
+        }
+      />
       {feedback ? <p className="success-text">{feedback}</p> : null}
       {error ? <p className="error-text">{error}</p> : null}
 
@@ -1500,37 +1571,35 @@ export function AdminMenuPanel() {
         categories={categories}
         categoryScrollRef={categoryScrollRef}
         categoryVisibilityByName={categoryVisibilityByName}
+        dishSearch={dishSearch}
         draggingCategoryId={draggingCategoryId}
-        fabOpen={fabOpen}
         ingredientSearch={ingredientSearch}
         menuSubview={menuSubview}
         onCategoryScrollWheel={onCategoryScrollWheel}
-        openCategoryManager={openCategoryManager}
-        openNewDishModal={openNewDishModal}
-        openReorderModal={openReorderModal}
         reorderCategories={reorderCategories}
         setActiveCategory={setActiveCategory}
+        setDishSearch={setDishSearch}
         setDraggingCategoryId={setDraggingCategoryId}
-        setFabOpen={setFabOpen}
         setIngredientSearch={setIngredientSearch}
-        setMenuSubview={setMenuSubview}
-        setShowAllergenFilters={setShowAllergenFilters}
-        setShowIngredientModal={setShowIngredientModal}
         visibleCategories={visibleCategories}
-        visibleItems={visibleItems}
       />
 
       {menuSubview === "translations" ? <AdminMenuTranslationsPanel /> : null}
 
       {menuSubview === "dishes" ? (
         <MenuDishesView
-          allergenMap={allergenMap}
+          emptyText={
+            searchedItems
+              ? "Nessun piatto trovato."
+              : "Nessun piatto in questa categoria."
+          }
+          showCategory={Boolean(searchedItems)}
           openEditItem={openEditItem}
           removeItem={removeItem}
           savingId={savingId}
           toggleItemSpecialty={toggleItemSpecialty}
           toggleItemVisibility={toggleItemVisibility}
-          visibleItems={visibleItems}
+          visibleItems={searchedItems ?? visibleItems}
         />
       ) : null}
 

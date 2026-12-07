@@ -7,6 +7,7 @@ export type AdminRowMenuItem = {
   label: string;
   onSelect: () => void;
   danger?: boolean;
+  disabled?: boolean;
 };
 
 // Tasto ⋯ di una riga con il suo menu; si chiude toccando fuori o con Esc.
@@ -66,6 +67,7 @@ export function AdminRowMenu({
               type="button"
               role="menuitem"
               className={item.danger ? "is-danger" : undefined}
+              disabled={item.disabled}
               onClick={() => {
                 setOpen(false);
                 item.onSelect();

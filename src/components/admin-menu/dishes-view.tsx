@@ -1,179 +1,136 @@
+import { AdminRowMenu } from "@/components/admin-row-menu";
 import { DEFAULT_MENU_IMAGE } from "@/components/admin-menu/constants";
-import { AllergenIcon, VisibilityIcon } from "@/components/admin-menu/icons";
-import {
-  getMenuImageQualityLabel,
-  hasCustomMenuImage,
-} from "@/components/admin-menu/images";
-import type { AdminMenuItem, AllergenDef } from "@/components/admin-menu/types";
-import { SpiceLevelIndicator } from "@/components/spice-level-indicator";
+import { hasCustomMenuImage } from "@/components/admin-menu/images";
+import type { AdminMenuItem } from "@/components/admin-menu/types";
+import { formatPrice } from "@/lib/admin-format";
 
 type MenuDishesViewProps = {
-  allergenMap: Record<string, AllergenDef>;
   openEditItem: (item: AdminMenuItem) => void;
   removeItem: (itemId: string) => Promise<void>;
   savingId: string | null;
   toggleItemSpecialty: (item: AdminMenuItem) => Promise<void>;
   toggleItemVisibility: (item: AdminMenuItem) => Promise<void>;
   visibleItems: AdminMenuItem[];
+  /** Durante la ricerca i piatti vengono da tutte le categorie: si mostra quale. */
+  showCategory?: boolean;
+  emptyText: string;
 };
 
-/** Elenco dei piatti della categoria aperta. */
+/** Piatti in elenco: interruttore online/nascosto, il resto nel tasto ⋯. */
 export function MenuDishesView({
-  allergenMap,
   openEditItem,
   removeItem,
   savingId,
   toggleItemSpecialty,
   toggleItemVisibility,
   visibleItems,
+  showCategory,
+  emptyText,
 }: MenuDishesViewProps) {
-  return (
-    <>
-      {/* <div className="admin-menu-toolbar minimal-right admin-menu-toolbar-desktop">
-        <button
-          type="button"
-          className="admin-mini-btn"
-          onClick={openCategoryManager}
-        >
-          + Categoria
-        </button>
-        <button
-          type="button"
-          className="admin-mini-btn"
-          onClick={openNewDishModal}
-        >
-          + Nuovo piatto
-        </button>
-        <button
-          type="button"
-          className="admin-mini-btn"
-          onClick={openReorderModal}
-          disabled={!activeCategory || visibleItems.length <= 1}
-        >
-          Riordina
-        </button>
-      </div> */}
+  if (visibleItems.length === 0) {
+    return (
+      <div className="admin-list-card">
+        <p className="admin-list-empty">{emptyText}</p>
+      </div>
+    );
+  }
 
-      {visibleItems.length === 0 ? (
-        <article className="admin-card empty-state-card">
-          <p className="section-subtitle">Nessun piatto disponibile</p>
-        </article>
-      ) : (
-        <div className="admin-grid modern-grid compact-cards dish-square-grid">
-          {visibleItems.map((item) => (
-            <article
-              className={
-                item.visible
-                  ? "admin-dish-card admin-dish-card-compact"
-                  : "admin-dish-card admin-dish-card-compact admin-dish-card-hidden"
-              }
+  return (
+    <div className="admin-list-card">
+      <ul className="admin-list admin-dish-list">
+        {visibleItems.map((item) => {
+          const busy = savingId === item.id;
+          const thumb = item.immagineThumb || item.immagine;
+          const detail = [
+            showCategory ? item.categoria : "",
+            item.visible ? "" : "Nascosto",
+            item.descrizione?.trim() || item.ingredienti?.trim() || "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <li
               key={item.id}
+              className={[
+                "admin-list-clickable",
+                item.visible ? "" : "is-off",
+                busy ? "is-busy" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              role="button"
+              tabIndex={0}
+              aria-label={`Modifica ${item.nome}`}
+              onClick={() => openEditItem(item)}
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  openEditItem(item);
+                }
+              }}
             >
-              <div className="admin-dish-media-wrap compact">
-                {item.imageMeta?.qualityTier ? (
-                  <span
-                    className={`admin-image-quality-badge ${item.imageMeta.qualityTier}`}
-                  >
-                    {getMenuImageQualityLabel(item.imageMeta.qualityTier)}
-                  </span>
-                ) : null}
-                {hasCustomMenuImage(item.immagine) ? (
-                  <img
-                    src={item.immagine || DEFAULT_MENU_IMAGE}
-                    alt={item.nome}
-                    className="admin-dish-media"
-                  />
-                ) : (
-                  <div className="admin-dish-media-placeholder">
-                    Nessuna immagine caricata
-                  </div>
-                )}
+              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura già ottimizzata */}
+              <img
+                className="admin-dish-thumb"
+                src={hasCustomMenuImage(thumb) ? thumb : `/${DEFAULT_MENU_IMAGE}`}
+                alt=""
+                loading="lazy"
+              />
+              <div className="admin-list-grow">
+                <span className="admin-list-title">
+                  {item.nome}
+                  {item.specialita ? (
+                    <span className="admin-dish-star" title="In evidenza">
+                      {" "}★
+                    </span>
+                  ) : null}
+                </span>
+                {detail ? <span className="admin-list-sub">{detail}</span> : null}
               </div>
-              <div className="admin-dish-body compact">
-                <div className="admin-dish-head">
-                  <h3>
-                    {item.nome}
-                    {item.specialita ? " ★" : ""}
-                  </h3>
-                  <span className="dish-price compact">
-                    {item.prezzo.toFixed(2)} EUR
-                  </span>
-                </div>
-                <p className="admin-dish-desc compact">
-                  {item.descrizione ||
-                    item.ingredienti ||
-                    "Nessuna descrizione"}
-                </p>
-                <SpiceLevelIndicator
-                  level={item.spiceLevel}
-                  className="admin-spice-indicator"
-                  hideWhenZero
+              <span className="admin-dish-price">{formatPrice(item.prezzo)}</span>
+              <button
+                type="button"
+                role="switch"
+                className="admin-switch"
+                aria-checked={item.visible}
+                aria-label={`${item.nome} online`}
+                disabled={busy}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void toggleItemVisibility(item);
+                }}
+              />
+              <span className="admin-hide-phone">
+                <AdminRowMenu
+                  label={`Altro su ${item.nome}`}
+                  disabled={busy}
+                  items={[
+                    { label: "Modifica", onSelect: () => openEditItem(item) },
+                    {
+                      label: item.specialita ? "Togli da in evidenza" : "Metti in evidenza",
+                      onSelect: () => void toggleItemSpecialty(item),
+                    },
+                    {
+                      label: "Elimina",
+                      danger: true,
+                      onSelect: () => {
+                        if (
+                          window.confirm(
+                            `Eliminare "${item.nome}" dal menu? Non si può annullare.`,
+                          )
+                        ) {
+                          void removeItem(item.id);
+                        }
+                      },
+                    },
+                  ]}
                 />
-                {item.allergeni.length > 0 ? (
-                  <div className="chip-wrap">
-                    {item.allergeni.map((key) => (
-                      <span
-                        className="allergen-mini-icon"
-                        key={`${item.id}-${key}`}
-                        title={allergenMap[key]?.label ?? key}
-                      >
-                        <AllergenIcon type={key} />
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="admin-dish-actions">
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={`Modifica ${item.nome}`}
-                    onClick={() => {
-                      openEditItem(item);
-                    }}
-                  >
-                    ✎
-                  </button>
-                  <button
-                    type="button"
-                    className={
-                      item.specialita ? "icon-btn star-active" : "icon-btn"
-                    }
-                    aria-label={`Stella homepage ${item.nome}`}
-                    disabled={savingId === item.id}
-                    onClick={() => {
-                      void toggleItemSpecialty(item);
-                    }}
-                  >
-                    {item.specialita ? "★" : "☆"}
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={`Visibilita ${item.nome}`}
-                    disabled={savingId === item.id}
-                    onClick={() => {
-                      void toggleItemVisibility(item);
-                    }}
-                  >
-                    <VisibilityIcon visible={item.visible} />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn danger"
-                    aria-label={`Elimina ${item.nome}`}
-                    disabled={savingId === item.id}
-                    onClick={() => {
-                      void removeItem(item.id);
-                    }}
-                  >
-                    🗑
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-    </>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

@@ -1,186 +1,57 @@
 import type { Dispatch, RefObject, SetStateAction, WheelEvent } from "react";
-import type {
-  AdminMenuItem,
-  MenuCategory,
-} from "@/components/admin-menu/types";
+import { AdminUiIcon } from "@/components/admin-ui-icon";
+import type { MenuCategory } from "@/components/admin-menu/types";
 
 type MenuPanelHeaderProps = {
   activeCategory: string;
   categories: MenuCategory[];
   categoryScrollRef: RefObject<HTMLDivElement | null>;
   categoryVisibilityByName: Record<string, boolean>;
+  dishSearch: string;
   draggingCategoryId: string | null;
-  fabOpen: boolean;
   ingredientSearch: string;
   menuSubview: "ingredients" | "dishes" | "translations";
   onCategoryScrollWheel: (event: WheelEvent<HTMLDivElement>) => void;
-  openCategoryManager: () => void;
-  openNewDishModal: () => void;
-  openReorderModal: () => void;
   reorderCategories: (movingId: string, targetId: string) => Promise<void>;
   setActiveCategory: Dispatch<SetStateAction<string>>;
+  setDishSearch: Dispatch<SetStateAction<string>>;
   setDraggingCategoryId: Dispatch<SetStateAction<string | null>>;
-  setFabOpen: Dispatch<SetStateAction<boolean>>;
   setIngredientSearch: Dispatch<SetStateAction<string>>;
-  setMenuSubview: Dispatch<SetStateAction<"ingredients" | "dishes" | "translations">>;
-  setShowAllergenFilters: Dispatch<SetStateAction<boolean>>;
-  setShowIngredientModal: Dispatch<SetStateAction<boolean>>;
   visibleCategories: string[];
-  visibleItems: AdminMenuItem[];
 };
 
-/** Intestazione fissa del pannello menu: schede, categorie e azioni. */
+/** Sotto l'intestazione del menu: ricerca e categorie (Piatti), ricerca (Ingredienti). */
 export function MenuPanelHeader({
   activeCategory,
   categories,
   categoryScrollRef,
   categoryVisibilityByName,
+  dishSearch,
   draggingCategoryId,
-  fabOpen,
   ingredientSearch,
   menuSubview,
   onCategoryScrollWheel,
-  openCategoryManager,
-  openNewDishModal,
-  openReorderModal,
   reorderCategories,
   setActiveCategory,
+  setDishSearch,
   setDraggingCategoryId,
-  setFabOpen,
   setIngredientSearch,
-  setMenuSubview,
-  setShowAllergenFilters,
-  setShowIngredientModal,
   visibleCategories,
-  visibleItems,
 }: MenuPanelHeaderProps) {
-  return (
-    <div className="admin-menu-sticky-header">
+  if (menuSubview === "dishes") {
+    return (
       <div className="admin-menu-sticky-header">
-        <div className="menu-top-tabs-row">
-          <div className="admin-tabs menu-top-tabs">
-            <button
-              type="button"
-              className={
-                menuSubview === "dishes" ? "admin-tab active" : "admin-tab"
-              }
-              onClick={() => {
-                setMenuSubview("dishes");
-                setFabOpen(false);
-              }}
-            >
-              Piatti
-            </button>
-
-            <button
-              type="button"
-              className={
-                menuSubview === "ingredients"
-                  ? "admin-tab active"
-                  : "admin-tab"
-              }
-              onClick={() => {
-                setMenuSubview("ingredients");
-                setFabOpen(false);
-              }}
-            >
-              Ingredienti
-            </button>
-
-            <button
-              type="button"
-              className={
-                menuSubview === "translations"
-                  ? "admin-tab active"
-                  : "admin-tab"
-              }
-              onClick={() => {
-                setMenuSubview("translations");
-                setFabOpen(false);
-              }}
-            >
-              Traduzioni
-            </button>
-          </div>
-
-          {menuSubview !== "translations" ? (
-            <div className="category-actions">
-              <button
-                type="button"
-                className={`category-actions-btn ${fabOpen ? "open" : ""}`}
-                onClick={() => setFabOpen((v) => !v)}
-                aria-label="Azioni"
-              >
-                <span />
-                <span />
-                <span />
-              </button>
-
-              {fabOpen ? (
-                <div className="category-actions-menu">
-                  {menuSubview === "dishes" ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          openNewDishModal();
-                          setFabOpen(false);
-                        }}
-                      >
-                        Nuovo piatto
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          openCategoryManager();
-                          setFabOpen(false);
-                        }}
-                      >
-                        Categorie
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          openReorderModal();
-                          setFabOpen(false);
-                        }}
-                        disabled={!activeCategory || visibleItems.length <= 1}
-                      >
-                        Riordina
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowIngredientModal(true);
-                          setFabOpen(false);
-                        }}
-                      >
-                        Nuovo ingrediente
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAllergenFilters(true);
-                          setFabOpen(false);
-                        }}
-                      >
-                        Filtra allergeni
-                      </button>
-                    </>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-
-        {menuSubview === "dishes" ? (
+        <label className="admin-search">
+          <AdminUiIcon name="search" />
+          <input
+            type="search"
+            placeholder="Cerca un piatto o un ingrediente"
+            aria-label="Cerca un piatto o un ingrediente"
+            value={dishSearch}
+            onChange={(event) => setDishSearch(event.currentTarget.value)}
+          />
+        </label>
+        {dishSearch.trim() ? null : (
           <div
             className="category-scroll"
             ref={categoryScrollRef}
@@ -237,7 +108,14 @@ export function MenuPanelHeader({
               );
             })}
           </div>
-        ) : menuSubview === "ingredients" ? (
+        )}
+      </div>
+    );
+  }
+
+  if (menuSubview === "ingredients") {
+    return (
+      <div className="admin-menu-sticky-header">
           <div className="ingredient-search-row">
             <input
               type="search"
@@ -248,8 +126,9 @@ export function MenuPanelHeader({
               }}
             />
           </div>
-        ) : null}
       </div>
-    </div>
-  );
+    );
+  }
+
+  return null;
 }
