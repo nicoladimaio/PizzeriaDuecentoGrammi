@@ -3539,15 +3539,6 @@ p {
   padding: 0.24rem 0.58rem;
 }
 
-.admin-dish-actions {
-  display: flex;
-  gap: 0.45rem;
-  justify-content: flex-end;
-  margin-top: auto;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
 .admin-order-rank {
   display: inline-flex;
   align-items: center;
@@ -3667,47 +3658,6 @@ p {
 .admin-action-toast-actions button.ghost {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
-}
-
-.ingredient-square-grid {
-  margin-top: 0.85rem;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-}
-
-.ingredient-square-card {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 0.75rem;
-  background: #fff;
-  min-height: 170px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.6rem;
-  box-shadow: 0 8px 18px rgba(39, 67, 75, 0.1);
-}
-
-.ingredient-square-card.reduced {
-  min-height: 152px;
-  padding: 0.68rem;
-}
-
-.ingredient-square-card h4 {
-  margin: 0;
-}
-
-.ingredient-square-card label {
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.ingredient-square-card input {
-  margin-top: 0.28rem;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.52rem 0.62rem;
-  font: inherit;
 }
 
 .admin-modal-backdrop {
@@ -5262,16 +5212,8 @@ p {
     height: 20px;
   }
 
-  .ingredient-square-card.reduced {
-    min-height: 140px;
-    padding: 0.62rem;
-  }
-
-  .ingredient-square-card h4 {
-    font-size: 0.9rem;
-    line-height: 1.25;
-  }
-
+  
+  
   .allergen-chip {
     font-size: 0.74rem;
     padding: 0.2rem 0.48rem;
@@ -8512,4 +8454,28 @@ ul.admin-list.admin-list-card {
 .admin-set-groups .admin-set-select:hover,
 .admin-set-groups .admin-set-select:focus-visible {
   background: var(--bg);
+}
+
+/* --- Ingredienti in elenco --- */
+
+.admin-ingredient-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  max-width: 55%;
+}
+
+@media (max-width: 767px) {
+  .admin-list > li.admin-ingredient-row {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+  }
+
+  .admin-ingredient-row .admin-ingredient-allergens {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    justify-content: flex-start;
+  }
 }

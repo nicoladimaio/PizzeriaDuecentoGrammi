@@ -519,6 +519,16 @@ export function AdminMenuPanel() {
     [items, dishSearch],
   );
 
+  const ingredientUsageCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    items.forEach((item) => {
+      item.ingredientIds.forEach((id) => {
+        counts[id] = (counts[id] ?? 0) + 1;
+      });
+    });
+    return counts;
+  }, [items]);
+
   const filteredIngredients = useMemo(() => {
     let result = ingredients;
 
@@ -1610,6 +1620,7 @@ export function AdminMenuPanel() {
           openIngredientEdit={openIngredientEdit}
           removeIngredient={removeIngredient}
           savingId={savingId}
+          usageCounts={ingredientUsageCounts}
         />
       ) : null}
 

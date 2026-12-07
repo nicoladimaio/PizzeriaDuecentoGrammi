@@ -39,7 +39,7 @@ Nello stesso rilascio, il pannello rinnovato (vedi `docs/superpowers/specs/2026-
 - tutte le pagine dell'area riservata rinnovate (vedi `docs/superpowers/specs/2026-12-07-area-riservata-rinnovata-design.md`): intestazione con titolo e interruttore a segmenti, elenchi a righe con le azioni rare nel tasto ⋯, niente maiuscolo né emoji;
   - **Home**: quattro numeri del giorno (da gestire, coperti stasera, primo tavolo, piatti online), le richieste da gestire con **Accetta** in un tocco, i tavoli di stasera per orario e le scorciatoie (Nuova prenotazione, Chiudi un giorno, Nascondi un piatto, Vai al sito) secondo i permessi;
   - **Prenotazioni**: Da gestire con Accetta nella riga e Rifiuta / Proponi un altro orario / Elimina nel ⋯; Confermate con frecce, Ieri / Oggi / Domani / Calendario, gruppi per orario con Chiama e Arrivato; la finestra aperta da un link email ora si può chiudere;
-  - **Menu**: ricerca in tutte le categorie, piatti in elenco con interruttore online/nascosto, In evidenza ed Elimina (con conferma) nel ⋯, Nuovo piatto anche dal telefono;
+  - **Menu**: ricerca in tutte le categorie, piatti in elenco con interruttore online/nascosto, In evidenza ed Elimina (con conferma) nel ⋯, Nuovo piatto anche dal telefono; Ingredienti in elenco con allergeni e "in N piatti", Elimina con conferma nel ⋯;
   - **Impostazioni**: Orari / Fasce orarie / Date speciali a righe, capienza con − e +, giorni a cerchi, barra Salva scura in basso solo quando ci sono modifiche.
 
 Controlli nelle console (non nel codice):
