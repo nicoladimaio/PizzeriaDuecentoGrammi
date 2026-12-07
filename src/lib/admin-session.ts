@@ -46,6 +46,21 @@ export const isAdminSessionExpired = (): boolean => {
   );
 };
 
+// Uscita volontaria (tasto Esci) in corso: chi controlla la sessione non deve
+// navigare per conto suo, altrimenti due navigazioni si contendono la pagina.
+let loggingOut = false;
+
+export const markAdminLoggingOut = () => {
+  loggingOut = true;
+};
+
+export const isAdminLoggingOut = () => loggingOut;
+
+/** Azzerato dalla pagina di accesso, così il prossimo Esci funziona. */
+export const resetAdminLoggingOut = () => {
+  loggingOut = false;
+};
+
 export const signOutAdmin = async (auth: Auth) => {
   lastWrite = 0;
   try {

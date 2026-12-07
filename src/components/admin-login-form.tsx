@@ -9,6 +9,7 @@ import {
   isAdminSessionExpired,
   markAdminActivity,
   signOutAdmin,
+  resetAdminLoggingOut,
 } from "@/lib/admin-session";
 
 export function AdminLoginForm() {
@@ -19,6 +20,8 @@ export function AdminLoginForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
+    // Arrivati qui dopo un Esci: il prossimo Esci deve ripartire da capo.
+    resetAdminLoggingOut();
     const auth = getClientAuth();
     let active = true;
 

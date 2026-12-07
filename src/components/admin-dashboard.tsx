@@ -15,6 +15,9 @@ import {
   isAdminSessionExpired,
   markAdminActivity,
   signOutAdmin,
+  isAdminLoggingOut,
+  markAdminLoggingOut,
+  resetAdminLoggingOut,
 } from "@/lib/admin-session";
 import { AdminMenuPanel } from "@/components/admin-menu-panel";
 import { AdminReservationsPanel } from "@/components/admin-reservations-panel";
@@ -154,12 +157,15 @@ export function AdminDashboard({
     useState(false);
   const [leavingAfterSave, setLeavingAfterSave] = useState(false);
   const [pendingLogout, setPendingLogout] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   useEffect(() => {
     const auth = getClientAuth();
     let active = true;
 
     const leave = () => {
+      // Durante un Esci la navigazione la fa solo onLogout.
+      if (isAdminLoggingOut()) return;
       setBooting(false);
       router.replace(LOGIN_PATH);
     };
@@ -234,6 +240,7 @@ export function AdminDashboard({
     const refreshId = setInterval(() => {
       const user = auth.currentUser;
       if (!user) return;
+      if (isAdminLoggingOut()) return;
       user.getIdToken(true).catch(async () => {
         // Sessione revocata o account disattivato.
         await signOutAdmin(auth);
@@ -423,10 +430,19 @@ export function AdminDashboard({
     return () => unsubscribe();
   }, [canMenu]);
 
+  // Unica uscita volontaria: sempre alla pagina di accesso, senza che il
+  // controllo della sessione navighi altrove nello stesso momento.
   const onLogout = async () => {
-    const auth = getClientAuth();
-    await signOutAdmin(auth);
-    router.replace("/");
+    if (isAdminLoggingOut()) return;
+    markAdminLoggingOut();
+    setLogoutError(null);
+    try {
+      await signOutAdmin(getClientAuth());
+      router.replace(LOGIN_PATH);
+    } catch {
+      resetAdminLoggingOut();
+      setLogoutError("Uscita non riuscita, riprova.");
+    }
   };
 
   const finishPendingLeave = async () => {
@@ -554,6 +570,8 @@ export function AdminDashboard({
           </div>
         ) : null}
       </div>
+
+      {logoutError ? <p className="error-text">{logoutError}</p> : null}
 
       {activeSection === "home" ? (
         <div className="admin-home-grid">
