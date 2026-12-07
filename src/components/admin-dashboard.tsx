@@ -22,19 +22,11 @@ import { AdminUsersPanel } from "@/components/admin-users-panel";
 import type { SettingsLeaveGuard } from "@/components/admin-reservations/types";
 import type { ReservationSettings, ReservationStatus } from "@/types/reservation";
 import { defaultSettings } from "@/components/admin-reservations/settings";
-
-type AdminSection = "home" | "reservations" | "menu" | "settings" | "users";
-
-// Permesso che serve per ogni sezione (la home la vedono tutti).
-const SECTION_PERMISSION: Record<Exclude<AdminSection, "home">, AdminPermission> = {
-  reservations: "reservations",
-  settings: "settings",
-  menu: "menu",
-  users: "users",
-};
-
-const canOpenSection = (perms: AdminPermission[], section: AdminSection) =>
-  section === "home" || perms.includes(SECTION_PERMISSION[section]);
+import {
+  canOpenSection,
+  sectionTitle,
+  type AdminSection,
+} from "@/lib/admin-nav";
 
 type ReservationSummary = {
   date?: unknown;
@@ -543,18 +535,7 @@ export function AdminDashboard({
       ? Math.min((todayGuestsCount / totalCapacity) * 100, 100)
       : 0;
   const firstName = userName.trim().split(/\s+/)[0] ?? "";
-  const topbarTitle =
-    activeSection === "home"
-      ? firstName
-        ? `Ciao ${firstName}`
-        : "Ciao"
-      : activeSection === "reservations"
-        ? "Prenotazioni"
-        : activeSection === "menu"
-          ? "Menù"
-          : activeSection === "users"
-            ? "Utenti"
-            : "Impostazioni";
+  const topbarTitle = sectionTitle(activeSection, firstName);
 
   return (
     <section className="admin-shell">
