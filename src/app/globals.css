@@ -2596,17 +2596,6 @@ p {
   flex-wrap: wrap;
 }
 
-.admin-stat-pill {
-  min-height: 30px;
-  padding: 0.2rem 0.58rem;
-  border-radius: 999px;
-  border: 1px solid rgba(37, 63, 74, 0.2);
-  background: rgba(255, 255, 255, 0.84);
-  color: #274652;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
 .admin-actions {
   display: flex;
   gap: 0.55rem;
@@ -7835,65 +7824,6 @@ p {
   opacity: 0.55;
 }
 
-/* --- Home dell'area riservata: numeri, richieste, stasera, scorciatoie --- */
-
-.admin-home-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-bottom: 0.9rem;
-}
-
-.admin-home-stats.is-single {
-  grid-template-columns: minmax(0, 260px);
-}
-
-.admin-stat {
-  padding: 0.85rem 1rem;
-  border: 1px solid rgba(31, 42, 49, 0.1);
-  border-radius: 16px;
-  background: #fff;
-}
-
-.admin-stat small {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.admin-stat b {
-  display: block;
-  margin-top: 0.25rem;
-  overflow: hidden;
-  font-size: 1.85rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-stat span {
-  display: block;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.8rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-stat.is-hot {
-  border-color: #f3d3c8;
-  background: #fff7f4;
-}
-
-.admin-stat.is-hot b {
-  color: #a2361f;
-}
-
 .admin-home-cols {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -7945,10 +7875,6 @@ p {
 }
 
 @media (max-width: 1023px) {
-  .admin-home-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .admin-home-cols {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -7963,14 +7889,6 @@ p {
     width: 70px;
   }
 
-  .admin-home-stats.is-single,
-  .admin-home-cols.is-single {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .admin-stat b {
-    font-size: 1.55rem;
-  }
 }
 
 /* --- Prenotazioni: righe toccabili, giornata per orari, arrivato --- */
@@ -8478,4 +8396,96 @@ ul.admin-list.admin-list-card {
     max-width: none;
     justify-content: flex-start;
   }
+}
+
+/* Correzioni pannello: colonne che non escono dallo schermo, tendina ⋯ sopra la ricerca */
+.admin-set-groups {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-set-groups > *,
+.admin-daybar > .admin-segmented {
+  min-width: 0;
+}
+
+.admin-page-head:has(.admin-user-menu) {
+  position: relative;
+  z-index: 90;
+}
+
+@media (max-width: 760px) {
+  .admin-daybar .admin-segmented {
+    flex: 1 1 auto;
+  }
+
+  .admin-daybar .admin-segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.2rem;
+  }
+}
+
+/* Caricamento dell'area riservata: un cerchio discreto al posto della pizza */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.admin-boot {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+}
+
+.admin-spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid rgba(63, 111, 107, 0.18);
+  border-top-color: var(--accent);
+  animation: admin-spin 0.8s linear infinite;
+}
+
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Prenotazioni in una sola pagina: richieste in alto, poi il giorno */
+.admin-res-block + .admin-res-block {
+  margin-top: 1.4rem;
+}
+
+.admin-res-block-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+/* Home semplice: chi non gestisce le prenotazioni vede i pulsanti delle sue sezioni */
+.admin-home-sections {
+  max-width: 520px;
+}
+
+.admin-card-head-note {
+  font-weight: 500;
+  color: var(--muted);
 }

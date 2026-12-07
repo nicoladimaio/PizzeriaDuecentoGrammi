@@ -89,6 +89,9 @@ export function AdminMenuPanel() {
     "dishes",
   );
   const [activeCategory, setActiveCategory] = useState<string>("");
+  // Le categorie arrivano dopo i piatti: finché non ci sono non si sceglie
+  // quella aperta, altrimenti si partirebbe dalla categoria del primo piatto.
+  const [categoriesReady, setCategoriesReady] = useState(false);
   const categoryScrollRef = useRef<HTMLDivElement | null>(null);
 
   const [draggingCategoryId, setDraggingCategoryId] = useState<string | null>(
@@ -350,6 +353,7 @@ export function AdminMenuPanel() {
           });
 
         setCategories(next);
+        setCategoriesReady(true);
         setCategoryDrafts((prev) => {
           const updated: Record<string, string> = {};
           next.forEach((item) => {
@@ -455,7 +459,11 @@ export function AdminMenuPanel() {
     (entry) => entry.toLowerCase() === activeCategory.toLowerCase(),
   );
   const fallbackActiveCategory = visibleCategories[0] ?? "";
-  if (!activeCategoryExists && activeCategory !== fallbackActiveCategory) {
+  if (
+    categoriesReady &&
+    !activeCategoryExists &&
+    activeCategory !== fallbackActiveCategory
+  ) {
     setActiveCategory(fallbackActiveCategory);
   }
 

@@ -105,7 +105,6 @@ export function AdminDashboard({
     initialSection ?? "home",
   );
   const [reservations, setReservations] = useState<HomeReservation[]>([]);
-  const [menuCounts, setMenuCounts] = useState({ online: 0, hidden: 0 });
   const [sectionIntent, setSectionIntent] = useState<AdminSectionIntent | null>(
     null,
   );
@@ -342,25 +341,6 @@ export function AdminDashboard({
     };
   }, [booting, canReadSettings]);
 
-  useEffect(() => {
-    if (!canMenu) return;
-    const db = getClientDb();
-    const unsubscribe = onSnapshot(
-      collection(db, "menu_items"),
-      (snapshot) => {
-        const online = snapshot.docs.filter(
-          (doc) => (doc.data() as MenuEntrySummary).visible !== false,
-        ).length;
-        setMenuCounts({ online, hidden: snapshot.size - online });
-      },
-      () => {
-        setMenuCounts({ online: 0, hidden: 0 });
-      },
-    );
-
-    return () => unsubscribe();
-  }, [canMenu]);
-
   // Unica uscita volontaria: sempre alla pagina di accesso, senza che il
   // controllo della sessione navighi altrove nello stesso momento.
   const onLogout = async () => {
@@ -458,7 +438,12 @@ export function AdminDashboard({
   };
 
   if (booting) {
-    return <p className="section-subtitle">Caricamento dashboard...</p>;
+    return (
+      <div className="admin-boot" role="status" aria-live="polite">
+        <span className="admin-spinner" aria-hidden />
+        <span className="sr-only">Caricamento del pannello</span>
+      </div>
+    );
   }
 
   const currentDay = todayKey();
@@ -530,11 +515,7 @@ export function AdminDashboard({
           canReservations={canReservations}
           canMenu={canMenu}
           canSettings={canOpenSection(perms, "settings")}
-          capacity={reservationSettings.capacityPerSlot}
-          menuOnline={menuCounts.online}
-          menuHidden={menuCounts.hidden}
           onOpen={openSection}
-          onGoToSite={requestGoToSite}
         />
       ) : null}
 
@@ -546,7 +527,6 @@ export function AdminDashboard({
         <AdminReservationsPanel
           highlightedCode={sectionIntent?.highlight ?? highlightedCode}
           initialAction={sectionIntent?.action}
-          initialView={sectionIntent?.view}
         />
       ) : null}
 

@@ -113,59 +113,76 @@ export function AdminLoginForm() {
     }
   };
 
-  return (
-    <form className="booking-form admin-login-form" onSubmit={onSubmit}>
-      <div className="admin-login-fields">
-        <label>
-          Email
-          <input name="email" type="email" autoComplete="username" required />
-        </label>
-        <label>
-          Password
-          <span className="admin-password-field">
-            <input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              className="admin-password-toggle"
-              aria-label={showPassword ? "Nascondi password" : "Mostra password"}
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((prev) => !prev)}
-            >
-              {showPassword ? "🙈" : "👁"}
-            </button>
-          </span>
-        </label>
-      </div>
-      <button
-        className="btn-primary admin-login-submit"
-        type="submit"
-        disabled={loading || checkingSession}
-      >
-        {loading ? "Accesso..." : "Accedi"}
-      </button>
-      {error ? <p className="error-text">{error}</p> : null}
+  // Mentre si controlla se si è già dentro: solo un cerchio che gira, così chi
+  // è già collegato non vede comparire e sparire la pagina di accesso.
+  if (checkingSession) {
+    return (
+      <main className="page-main admin-boot" role="status" aria-live="polite">
+        <span className="admin-spinner" aria-hidden />
+        <span className="sr-only">Verifica dell&apos;accesso in corso</span>
+      </main>
+    );
+  }
 
-      {checkingSession || loading ? (
-        <div className="booking-loader-overlay" role="status" aria-live="polite">
-          <div className="booking-loader-card admin-login-loader-card">
-            <img
-              src="/assets/loader.gif"
-              alt="Caricamento"
-              className="app-loader-gif"
-            />
-            <p>
-              {checkingSession
-                ? "Verifica sessione in corso..."
-                : "Verifica credenziali in corso..."}
-            </p>
-          </div>
+  return (
+    <main className="page-main">
+      <section className="hero-mini admin-hero">
+        <div className="container">
+          <p className="hero-kicker">Area riservata</p>
+          <h1>Accesso Amministratore</h1>
         </div>
-      ) : null}
-    </form>
+      </section>
+
+      <div className="container narrow admin-login-shell">
+        <div className="card-block admin-login-card">
+          <p className="section-subtitle">
+            Accesso solo per account autorizzati.
+          </p>
+          <form className="booking-form admin-login-form" onSubmit={onSubmit}>
+            <div className="admin-login-fields">
+              <label>
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  required
+                />
+              </label>
+              <label>
+                Password
+                <span className="admin-password-field">
+                  <input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="admin-password-toggle"
+                    aria-label={
+                      showPassword ? "Nascondi password" : "Mostra password"
+                    }
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? "🙈" : "👁"}
+                  </button>
+                </span>
+              </label>
+            </div>
+            <button
+              className="btn-primary admin-login-submit"
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? "Accesso..." : "Accedi"}
+            </button>
+            {error ? <p className="error-text">{error}</p> : null}
+          </form>
+        </div>
+      </div>
+    </main>
   );
 }

@@ -66,7 +66,6 @@ export function AdminReservationsPanel({
   settingsOnly,
   onSettingsLeaveGuardChange,
   initialAction,
-  initialView,
   initialTab,
 }: {
   highlightedCode?: string;
@@ -74,7 +73,6 @@ export function AdminReservationsPanel({
   onSettingsLeaveGuardChange?: (guard: SettingsLeaveGuard | null) => void;
   /** "new": apre subito la finestra Nuova prenotazione (dalla home). */
   initialAction?: "new";
-  initialView?: "open" | "confirmed";
   initialTab?: SettingsTab;
 }) {
   const [loading, setLoading] = useState(true);
@@ -111,9 +109,6 @@ export function AdminReservationsPanel({
   const [showCopyConfigModal, setShowCopyConfigModal] = useState(false);
   const [copySourceWeekday, setCopySourceWeekday] = useState(new Date().getDay());
   const [copyTargetWeekdays, setCopyTargetWeekdays] = useState<number[]>([]);
-  const [reservationsView, setReservationsView] = useState<
-    "open" | "confirmed"
-  >(initialView ?? "confirmed");
   const [confirmedSelectedDate, setConfirmedSelectedDate] = useState("");
   const [decisionDialogMode, setDecisionDialogMode] =
     useState<DecisionDialogMode | null>(null);
@@ -1052,7 +1047,6 @@ export function AdminReservationsPanel({
         throw new Error(data.error ?? "Inserimento prenotazione non riuscito.");
       }
 
-      setReservationsView("confirmed");
       setConfirmedSelectedDate(manualReservationForm.date);
       setShowManualReservationModal(false);
       resetManualReservationForm();
@@ -1276,7 +1270,7 @@ export function AdminReservationsPanel({
   };
 
   const handleOpenManualReservationModal = () => {
-    if (reservationsView === "confirmed" && isConfirmedSelectedPastDay) {
+    if (isConfirmedSelectedPastDay) {
       setError("Non puoi aggiungere prenotazioni in un giorno passato.");
       return;
     }
@@ -1325,35 +1319,16 @@ export function AdminReservationsPanel({
       ) : (
         <AdminPageHead
           title="Prenotazioni"
-          subtitle={
-            reservationsView === "open"
-              ? "Accetta con un tocco; Rifiuta e Proponi un altro orario stanno in ⋯."
-              : confirmedDaySubtitle
-          }
+          subtitle={confirmedDaySubtitle}
           actions={
-            <>
-              <AdminSegmented
-                label="Prenotazioni"
-                value={reservationsView}
-                options={[
-                  {
-                    value: "open",
-                    label: "Da gestire",
-                    count: openRows.length > 0 ? openRows.length : undefined,
-                  },
-                  { value: "confirmed", label: "Confermate" },
-                ]}
-                onChange={setReservationsView}
-              />
-              <button
-                type="button"
-                className="btn-primary admin-btn-sm admin-hide-phone"
-                onClick={handleOpenManualReservationModal}
-              >
-                <AdminUiIcon name="plus" />
-                Nuova
-              </button>
-            </>
+            <button
+              type="button"
+              className="btn-primary admin-btn-sm admin-hide-phone"
+              onClick={handleOpenManualReservationModal}
+            >
+              <AdminUiIcon name="plus" />
+              Nuova
+            </button>
           }
         />
       )}
@@ -1361,7 +1336,11 @@ export function AdminReservationsPanel({
         <section className="admin-reservations-card">
           {error ? <p className="error-text">{error}</p> : null}
 
-          {reservationsView === "open" ? (
+          {openRows.length > 0 ? (
+            <section className="admin-res-block" aria-labelledby="admin-res-requests">
+              <h3 id="admin-res-requests" className="admin-res-block-title">
+                Da gestire <span className="admin-segmented-count">{openRows.length}</span>
+              </h3>
             <OpenReservationsGroup
               highlightedCode={highlightedCode}
               openRows={openRows}
@@ -1386,9 +1365,10 @@ export function AdminReservationsPanel({
                 }
               }}
             />
+            </section>
           ) : null}
 
-          {reservationsView === "confirmed" ? (
+          <section className="admin-res-block" aria-label="Prenotazioni del giorno">
             <ConfirmedReservationsGroup
               arrivedPendingCode={arrivedPendingCode}
               confirmedCalendarOpen={confirmedCalendarOpen}
@@ -1403,7 +1383,7 @@ export function AdminReservationsPanel({
               setSelectedCode={setSelectedCode}
               toggleReservationArrived={toggleReservationArrived}
             />
-          ) : null}
+          </section>
         </section>
       ) : (
         <section className="admin-settings-landing">
@@ -1549,11 +1529,7 @@ export function AdminReservationsPanel({
       activeDecisionAction ? (
         <div className="app-loader-overlay" role="status" aria-live="polite">
           <div className="app-loader-card">
-            <img
-              src="/assets/loader.gif"
-              alt="Caricamento"
-              className="app-loader-gif"
-            />
+            <span className="admin-spinner" aria-hidden />
             <p>{actionLoadingLabel(activeDecisionAction)}</p>
           </div>
         </div>
