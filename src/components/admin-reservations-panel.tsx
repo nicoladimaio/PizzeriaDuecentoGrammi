@@ -56,6 +56,7 @@ import { ManualReservationModal } from "@/components/admin-reservations/manual-r
 import { CopySettingsModal } from "@/components/admin-reservations/copy-settings-modal";
 import { ConfirmedCalendarModal } from "@/components/admin-reservations/confirmed-calendar-modal";
 import { SettingsCalendarPickerModal } from "@/components/admin-reservations/settings-calendar-picker-modal";
+import { AdminPageHead } from "@/components/admin-page-head";
 
 export function AdminReservationsPanel({
   highlightedCode,
@@ -1368,6 +1369,14 @@ export function AdminReservationsPanel({
 
   return (
     <article className="admin-reservations-layout">
+      <AdminPageHead
+        title={settingsOnly ? "Impostazioni" : "Prenotazioni"}
+        subtitle={
+          settingsOnly
+            ? "Apertura, chiusura e intervallo standard servono a creare da soli gli orari prenotabili."
+            : undefined
+        }
+      />
       {!settingsOnly ? (
         <section className="card-block admin-reservations-card">
           {error ? <p className="error-text">{error}</p> : null}
@@ -1433,16 +1442,6 @@ export function AdminReservationsPanel({
         </section>
       ) : (
         <section className="card-block admin-settings-landing">
-          <div className="admin-reservations-head">
-            <div className="admin-settings-head-copy">
-              <h3>Impostazioni Prenotazioni</h3>
-              <p className="admin-settings-head-note">
-                Apertura, chiusura e intervallo standard vengono usati per
-                generare automaticamente gli slot orari disponibili.
-              </p>
-            </div>
-          </div>
-
           {settingsLoading ? (
             <p className="section-subtitle">Caricamento impostazioni...</p>
           ) : (

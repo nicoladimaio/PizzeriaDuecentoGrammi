@@ -14,6 +14,7 @@ import {
   toggleStaffPermission,
   type StaffUser,
 } from "@/lib/admin-users";
+import { AdminPageHead } from "@/components/admin-page-head";
 
 // Sezione Utenti: i permessi si accendono e spengono direttamente nella riga
 // (salvataggio subito, con Annulla per qualche secondo); il resto sta nel
@@ -310,15 +311,11 @@ export function AdminUsersPanel() {
   const newUserRole = newUser ? roleForPerms(newUser.perms) : null;
 
   return (
-    <div className="admin-card admin-users-panel">
-      <div className="admin-users-head">
-        <div>
-          <h3>Utenti</h3>
-          <p className="admin-settings-head-note">
-            Chi può entrare nell&apos;area riservata e cosa può fare. Tocca un
-            permesso per accenderlo o spegnerlo.
-          </p>
-        </div>
+    <div className="admin-users-panel">
+      <AdminPageHead
+        title="Utenti"
+        subtitle="Chi può entrare nell'area riservata e cosa può fare. Tocca un permesso per accenderlo o spegnerlo."
+        actions={
         <button
           type="button"
           className="btn-primary admin-users-add"
@@ -332,8 +329,10 @@ export function AdminUsersPanel() {
           </svg>
           Aggiungi persona
         </button>
-      </div>
+        }
+      />
 
+      <div className="admin-card admin-list-card">
       {loadError ? <p className="error-text">{loadError}</p> : null}
       {loading ? <p className="section-subtitle">Caricamento utenti...</p> : null}
 
@@ -448,6 +447,7 @@ export function AdminUsersPanel() {
           );
         })}
       </ul>
+      </div>
 
       {toast ? (
         <div

@@ -34,6 +34,7 @@ import {
 } from "@/lib/admin-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { AdminNavIcon } from "@/components/admin-nav-icon";
+import { AdminPageHead } from "@/components/admin-page-head";
 import { AdminProfileMenu } from "@/components/admin-profile-menu";
 import { AdminSidebar } from "@/components/admin-sidebar";
 
@@ -561,10 +562,10 @@ export function AdminDashboard({
         }
       />
 
-      <div className="admin-topbar">
-        <h2>{topbarTitle}</h2>
-        {activeSection === "home" ? <p>{dashboardDate}</p> : null}
-      </div>
+      <div className="admin-content">
+      {activeSection === "home" ? (
+        <AdminPageHead title={topbarTitle} subtitle={dashboardDate} />
+      ) : null}
 
       {activeSection === "home" ? (
         <div className="admin-home-grid">
@@ -692,6 +693,7 @@ export function AdminDashboard({
           onSettingsLeaveGuardChange={setSettingsLeaveGuard}
         />
       ) : null}
+      </div>
 
       {showUnsavedSettingsModal ? (
         <div className="admin-modal-backdrop" role="dialog" aria-modal="true">

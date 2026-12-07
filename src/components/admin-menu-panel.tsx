@@ -64,6 +64,7 @@ import { MenuNewDishModal } from "@/components/admin-menu/new-dish-modal";
 import { MenuEditDishModal } from "@/components/admin-menu/edit-dish-modal";
 import { MenuQuickIngredientModal } from "@/components/admin-menu/quick-ingredient-modal";
 import { MenuReorderOverlay } from "@/components/admin-menu/reorder-overlay";
+import { AdminPageHead } from "@/components/admin-page-head";
 
 export function AdminMenuPanel() {
   const [items, setItems] = useState<AdminMenuItem[]>([]);
@@ -1457,6 +1458,7 @@ export function AdminMenuPanel() {
           : "admin-shell"
       }
     >
+      <AdminPageHead title="Menu" />
       {feedback ? <p className="success-text">{feedback}</p> : null}
       {error ? <p className="error-text">{error}</p> : null}
 
