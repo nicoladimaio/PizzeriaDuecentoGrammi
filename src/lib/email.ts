@@ -6,7 +6,16 @@ import {
   getReservationTranslator,
   getTableNotices,
 } from "@/lib/reservation-i18n";
-import { ADMIN_RESERVATIONS_URL, GOOGLE_REVIEW_URL, LOGO_URL } from "@/lib/seo";
+import {
+  ADMIN_RESERVATIONS_URL,
+  GOOGLE_REVIEW_URL,
+  LOGO_URL,
+  SITE_URL,
+} from "@/lib/seo";
+import {
+  ADMIN_PERMISSION_LABELS,
+  type AdminPermission,
+} from "@/lib/admin-permissions";
 
 // Email al cliente: nella lingua in cui ha prenotato (messages/*.json,
 // namespace "Reservation"). Email al proprietario: sempre in italiano.
@@ -560,6 +569,62 @@ export const sendOwnerCustomerCancelledEmail = async (
   await sendWithResend({
     to: getOwnerEmail(),
     subject: `Prenotazione annullata dal cliente - ${params.code}`,
+    text,
+    html,
+  });
+};
+
+// --- Invito a un nuovo utente dell'area riservata ------------------------------
+
+type StaffInviteEmailParams = {
+  toEmail: string;
+  name: string;
+  /** Link Firebase per scegliere la password. */
+  link: string;
+  perms: AdminPermission[];
+};
+
+export const sendStaffInviteEmail = async (
+  params: StaffInviteEmailParams,
+): Promise<void> => {
+  const loginUrl = `${SITE_URL}/riservato/accesso-200g`;
+  const permsText = params.perms
+    .map((permission) => ADMIN_PERMISSION_LABELS[permission].label)
+    .join(", ");
+  const greeting = `Ciao ${params.name},`;
+  const intro =
+    "sei stato aggiunto all'area riservata del sito Duecento Grammi. Per entrare scegli prima la tua password dal pulsante qui sotto.";
+  const note =
+    "Il link per la password scade dopo un po' di tempo: se non funziona più, chiedi al titolare di rimandarti l'invito.";
+
+  const html = wrapEmailLayout(
+    "Accesso all'area riservata",
+    `${paragraphHtml(`${escapeHtml(greeting)}<br />${escapeHtml(intro)}`)}
+    ${detailsTableHtml([
+      ["Email di accesso", escapeHtml(params.toEmail)],
+      ["Cosa puoi fare", escapeHtml(permsText)],
+    ])}
+    <p style="margin:16px 0 0;">${buttonHtml(params.link, "Scegli la password", "#234452")}</p>
+    ${paragraphHtml(`Poi entra da: <a href="${escapeHtml(loginUrl)}">${escapeHtml(loginUrl)}</a>`)}
+    <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#7a8a93;">${escapeHtml(note)}</p>`,
+  );
+
+  const text = [
+    greeting,
+    intro,
+    "",
+    `Email di accesso: ${params.toEmail}`,
+    `Cosa puoi fare: ${permsText}`,
+    "",
+    `Scegli la password: ${params.link}`,
+    `Poi entra da: ${loginUrl}`,
+    "",
+    note,
+  ].join("\n");
+
+  await sendWithResend({
+    to: params.toEmail,
+    subject: "Accesso all'area riservata Duecento Grammi",
     text,
     html,
   });
