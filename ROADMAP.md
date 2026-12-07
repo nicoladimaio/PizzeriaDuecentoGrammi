@@ -17,7 +17,20 @@ Lista delle attività aperte sul sito. Si aggiorna man mano che si chiudono i pu
    - dopo il prossimo deploy: bottoni delle categorie nel menu su Android e iPhone (corretto lo scroll che si bloccava o tornava alla prima categoria).
 2. **Regole Firestore**: la modifica è già in `firestore.rules` (non committata). `menu_items`, `menu_categories` e `menu_ingredients` leggibili solo dall'admin; il sito pubblico legge il menu dal server con firebase-admin, che ignora le regole. Pubblicare con `firebase deploy --only firestore:rules` (non passa da Netlify) dopo le prove, poi controllare menu pubblico e pannello.
 
-## Rilascio utenti, francese e sicurezza (dicembre 2026)
+## Secondo rilascio di dicembre 2026 (pronto in locale, push da concordare)
+
+Cosa cambia:
+- **Lingue**: bandierina in alto a destra su tutte le pagine del sito (menu a tendina con le 5 lingue); la home ora è tradotta (`/en`, `/fr`, `/es`, `/de`), orari compresi. Tolte le sigle dal modulo di prenotazione.
+- **Home del sito**: tra le firme, un piatto senza ingredienti mostra la descrizione (es. La Zucca Nobile).
+- **Password**: l'invito e il recupero portano a una pagina del sito (`/riservato/password`) e non più a quella di Firebase; finito, si torna all'accesso con l'email già scritta. **Password dimenticata?** nella pagina di accesso (l'email parte solo per gli account dello staff). **Cambia password** nel cerchio con l'iniziale.
+- **Accesso su Safari**: chi entrava veniva rimandato all'accesso quando il browser non salva i dati del sito; corretto.
+- **Pannello**: niente pizza durante il caricamento (solo un cerchio discreto) e niente lampo della pagina di accesso se si è già dentro; il menu si apre sulla prima categoria e non più su Amari; il menu ⋯ accanto a Traduzioni non finisce sotto la ricerca; fasce orarie e tutte le sezioni controllate sul telefono.
+- **Home del pannello** più semplice: solo «Da gestire» e «Stasera · N coperti» (chi non gestisce prenotazioni vede i tasti delle sue sezioni).
+- **Prenotazioni** in una sola pagina: in alto «Da gestire» (solo se c'è qualcosa), sotto le confermate del giorno.
+
+Dopo il push: controllare il permalink, pubblicare, poi provare (1) un invito vero: il link dell'email deve aprire la pagina del sito; (2) Password dimenticata? con la propria email; (3) l'accesso da Safari sull'iPhone con l'utente invitato.
+
+## Rilascio utenti, francese e sicurezza (dicembre 2026) — fatto
 
 Codice pronto (vedi `docs/superpowers/specs/2026-12-07-utenti-francese-sicurezza-design.md`). Ordine del rilascio, senza interruzioni per lo zio:
 

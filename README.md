@@ -37,8 +37,8 @@ Tutte elencate con commenti in [.env.example](.env.example). In sintesi:
 
 ## Traduzioni (next-intl)
 
-- Lingue in [src/i18n/routing.ts](src/i18n/routing.ts): italiano senza prefisso (URL di sempre), inglese, spagnolo e tedesco con prefisso (`/en`, `/es`, `/de`). La lingua si cambia dal globo nella barra del menu o dalle sigle in cima al modulo di prenotazione ([language-switcher.tsx](src/components/language-switcher.tsx)); niente rilevamento automatico dal browser.
-- Sono tradotte solo le pagine elencate in `LOCALIZED_PATHS` (menu e prenotazioni), che stanno sotto `src/app/[locale]/`. Home, privacy e area riservata restano solo in italiano.
+- Lingue in [src/i18n/routing.ts](src/i18n/routing.ts): italiano senza prefisso (URL di sempre), inglese, francese, spagnolo e tedesco con prefisso (`/en`, `/fr`, `/es`, `/de`). La lingua si cambia dalla bandierina in alto a destra ([language-menu.tsx](src/components/language-menu.tsx), link calcolati in [locale-path.ts](src/lib/locale-path.ts)): le pagine non tradotte portano alla home nella lingua scelta. Niente rilevamento automatico dal browser.
+- Sono tradotte solo le pagine elencate in `LOCALIZED_PATHS` (home, menu e prenotazioni), che stanno sotto `src/app/[locale]/`. Privacy e area riservata restano solo in italiano. Gli orari della home si traducono in [opening-hours.ts](src/lib/opening-hours.ts).
 - **Testi dell'interfaccia**: `messages/<lingua>.json` (stesse chiavi in tutti i file).
 - **Contenuti del menu** (nomi, descrizioni, ingredienti, categorie): campo `i18n.<lingua>` sui documenti Firestore. Se l'italiano di un piatto cambia, la versione tradotta mostra l'italiano finché non viene ritradotto (per non mostrare ingredienti sbagliati). Dettagli in [src/lib/menu-translations.ts](src/lib/menu-translations.ts).
 - **Tradurre piatti nuovi o modificati** (senza servizi a pagamento):
@@ -51,14 +51,14 @@ Tutte elencate con commenti in [.env.example](.env.example). In sintesi:
   ```
   L'import rifiuta il file se un campo vuoto in italiano non lo è nella traduzione (o viceversa) o se il numero di ingredienti non coincide.
 - In alternativa, area riservata → Menu → Traduzioni: modifica manuale voce per voce, e il pulsante "Traduci automaticamente" (richiede `ANTHROPIC_API_KEY`, servizio a pagamento).
-- Per aggiungere una lingua: aggiungila a `routing.locales`, crea `messages/<lingua>.json`, aggiungila a `CONTENT_LOCALES`, al matcher in [src/proxy.ts](src/proxy.ts), all'enum `locale` in `api/reservations/route.ts`, a `LANGUAGES` in `language-switcher.tsx` e alle etichette in `site-header.tsx`.
+- Per aggiungere una lingua: aggiungila a `routing.locales`, crea `messages/<lingua>.json`, aggiungila a `CONTENT_LOCALES`, al matcher in [src/proxy.ts](src/proxy.ts), all'enum `locale` in `api/reservations/route.ts`, a `LANGUAGES` in `language-menu.tsx` (con la bandiera in `public/assets/flags/`) e alle frasi degli orari in `opening-hours.ts`.
 
 ## Struttura
 
 ```
 src/
   app/
-    [locale]/menu, [locale]/prenotazioni   pagine tradotte
+    [locale]/, [locale]/menu, [locale]/prenotazioni   pagine tradotte (home compresa)
     api/reservations/...                   API pubbliche (disponibilità, nuova prenotazione, risposta a proposta)
     api/admin/...                          API admin (token Firebase + whitelist, vedi lib/admin-auth.ts)
     riservato/...                          area riservata
@@ -86,7 +86,7 @@ Prova delle regole sull'emulatore (progetto finto, nessun dato reale): `npm run 
 
 ## Utenti e permessi dell'area riservata
 
-Ogni account ha nel claim Firebase `perms` i permessi `reservations`, `settings`, `menu`, `users`. Regole, API e pannello leggono solo quelli: nessuna email è scritta nel codice. Gli utenti si gestiscono dalla sezione **Utenti** del pannello (serve il permesso Utenti): il nuovo utente riceve un'email per scegliere la password. I permessi si cambiano toccando le pastiglie nella riga di ogni persona (si salvano subito); il resto sta nel tasto ⋯.
+Ogni account ha nel claim Firebase `perms` i permessi `reservations`, `settings`, `menu`, `users`. Regole, API e pannello leggono solo quelli: nessuna email è scritta nel codice. Gli utenti si gestiscono dalla sezione **Utenti** del pannello (serve il permesso Utenti): il nuovo utente riceve un'email con un link alla pagina del sito `/riservato/password` (non quella di Firebase) per scegliere la password; finito, torna all'accesso con l'email già scritta. Dalla pagina di accesso **Password dimenticata?** manda lo stesso link, ma solo agli account dello staff attivi (risposta sempre uguale, con Turnstile); dentro il pannello, il cerchio con l'iniziale ha **Cambia password** (chiede quella attuale). I permessi si cambiano toccando le pastiglie nella riga di ogni persona (si salvano subito); il resto sta nel tasto ⋯.
 
 Primo titolare (o per recuperare l'accesso): `npm run admin:bootstrap -- <email> --dry`, poi senza `--dry`.
 
