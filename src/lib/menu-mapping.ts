@@ -20,6 +20,7 @@ import {
   getFreshMenuItemTranslation,
 } from "@/lib/menu-translations";
 import type { MenuAllergen, MenuCategory, MenuProduct } from "@/types/menu-app";
+import { featuredDishText } from "@/lib/featured-dish-text";
 
 type RawMenuItemDoc = Record<string, unknown> & {
   Nome?: string;
@@ -235,7 +236,11 @@ export const buildFeaturedDishes = (items: RawDoc[]): FeaturedDish[] =>
       return {
         id: doc.id,
         name,
-        ingredients: normalizeText(raw.ingredienti ?? raw.Ingredienti),
+        // Senza ingredienti si mostra la descrizione.
+        ingredients: featuredDishText({
+          ingredients: normalizeText(raw.ingredienti ?? raw.Ingredienti),
+          description: normalizeText(raw.descrizione ?? raw.Descrizione),
+        }),
         image: normalizeImage(normalizeText(raw.immagine ?? raw.Immagine)),
         order: parseOrder(raw),
       };
