@@ -3,9 +3,12 @@
 import { spawn } from "node:child_process";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 
 const AUTH = "127.0.0.1:9099";
-const auth = getAuth(initializeApp({ projectId: "demo-dg" }));
+const app = initializeApp({ projectId: "demo-dg" });
+const auth = getAuth(app);
+const db = getFirestore(app);
 const BASE = "http://localhost:3123";
 let failures = 0;
 const check = (label, ok, extra = "") => {
@@ -36,7 +39,10 @@ await auth.createUser({ email: "estraneo@example.com", password: "segreta123" })
 const oldAdmin = await auth.createUser({ email: "mail@duecentogrammi.it", password: "segreta123" });
 
 const env = { ...process.env, FIREBASE_AUTH_EMULATOR_HOST: AUTH, FIRESTORE_EMULATOR_HOST: "127.0.0.1:8181",
-  RESEND_API_KEY: "re_finta_per_test", TURNSTILE_SECRET_KEY: "", TELEGRAM_BOT_TOKEN: "x", TELEGRAM_CHAT_ID: "" };
+  // Chiavi finte: Resend e Telegram falliscono senza inviare nulla; Turnstile
+  // usa la chiave di prova di Cloudflare che passa sempre.
+  RESEND_API_KEY: "re_finta_per_test", TELEGRAM_BOT_TOKEN: "finto", TELEGRAM_CHAT_ID: "0",
+  TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" };
 const dev = spawn("npx", ["next", "dev", "-p", "3123"], { env, shell: true, stdio: "ignore" });
 try {
   for (let i = 0; i < 90; i++) { try { await fetch(BASE + "/api/admin/users"); break; } catch { await new Promise(r => setTimeout(r, 1000)); } }
@@ -89,6 +95,27 @@ try {
 
   r = await api(tZio, `/api/admin/users/${cam.uid}`, "DELETE");
   check("elimina cameriere", r.status === 200);
+
+  // Limite di 3 prenotazioni attive per email (maiuscole comprese).
+  const future = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  for (const status of ["pending", "confirmed", "proposed"]) {
+    await db.collection("reservations").add({ emailKey: "mario@example.com", email: "Mario@Example.com", date: future, time: "20:00", guests: 2, status });
+  }
+  await db.collection("reservations").add({ emailKey: "anna@example.com", email: "anna@example.com", date: future, time: "20:00", guests: 2, status: "cancelled" });
+  const booking = (email) => ({
+    customerName: "Prova Test", email, phone: "", date: future, time: "20:00", guests: 2,
+    privacyAcknowledged: true, bookingTermsAccepted: true, privacyPolicyVersion: "2026-06-13",
+    bookingTermsVersion: "2026-06-13", locale: "fr", turnstileToken: "XXXX.DUMMY.TOKEN.XXXX",
+  });
+  const post = async (body) => {
+    const res = await fetch(BASE + "/api/reservations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  };
+  r = await post(booking("MARIO@example.com"));
+  check("4a prenotazione stessa email (maiuscole diverse): 429", r.status === 429 && r.data.code === "too_many_reservations", JSON.stringify(r));
+  r = await post(booking("anna@example.com"));
+  check("email con sola prenotazione annullata: non bloccata", r.status !== 429, r.status);
+  check("locale fr accettato", r.status !== 400, JSON.stringify(r.data));
 } finally {
   dev.kill();
   spawn("taskkill", ["/F", "/T", "/PID", String(dev.pid)], { shell: true });

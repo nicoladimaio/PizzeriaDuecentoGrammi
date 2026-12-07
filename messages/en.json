@@ -137,7 +137,8 @@
       "send": "Something went wrong while sending. Please try again shortly.",
       "notConfirmed": "The server did not confirm your booking. Please try again shortly or contact the restaurant.",
       "invalidResponse": "The server returned an invalid response.",
-      "slotUnavailable": "The time you chose has just been taken. Please choose another time."
+      "slotUnavailable": "The time you chose has just been taken. Please choose another time.",
+      "tooManyReservations": "You already have 3 active bookings with this email. To book more, please call us on +39 0823 833221."
     },
     "legalLinksAria": "Legal information",
     "privacy": "Privacy",

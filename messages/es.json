@@ -137,7 +137,8 @@
       "send": "Se ha producido un error al enviar. Inténtalo de nuevo en unos minutos.",
       "notConfirmed": "El servidor no ha confirmado la reserva. Inténtalo de nuevo en unos minutos o contacta con la pizzería.",
       "invalidResponse": "El servidor ha devuelto una respuesta no válida.",
-      "slotUnavailable": "La hora elegida acaba de ser ocupada. Elige otra hora."
+      "slotUnavailable": "La hora elegida acaba de ser ocupada. Elige otra hora.",
+      "tooManyReservations": "Ya tienes 3 reservas activas con este correo electrónico. Para reservar más, llámanos al +39 0823 833221."
     },
     "legalLinksAria": "Información legal",
     "privacy": "Privacidad",

@@ -137,7 +137,8 @@
       "send": "Beim Senden ist ein Fehler aufgetreten. Bitte versuchen Sie es in Kürze erneut.",
       "notConfirmed": "Der Server hat die Reservierung nicht bestätigt. Bitte versuchen Sie es in Kürze erneut oder kontaktieren Sie die Pizzeria.",
       "invalidResponse": "Der Server hat eine ungültige Antwort gesendet.",
-      "slotUnavailable": "Die gewählte Uhrzeit ist gerade vergeben worden. Bitte wählen Sie eine andere Uhrzeit."
+      "slotUnavailable": "Die gewählte Uhrzeit ist gerade vergeben worden. Bitte wählen Sie eine andere Uhrzeit.",
+      "tooManyReservations": "Sie haben bereits 3 aktive Reservierungen mit dieser E-Mail-Adresse. Für weitere Reservierungen rufen Sie uns bitte unter +39 0823 833221 an."
     },
     "legalLinksAria": "Rechtliche Hinweise",
     "privacy": "Datenschutz",

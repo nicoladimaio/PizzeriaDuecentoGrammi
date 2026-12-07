@@ -137,7 +137,8 @@
       "send": "Errore durante l'invio. Riprova tra poco.",
       "notConfirmed": "Invio non confermato dal server. Se hai dubbi, riprova tra poco o contatta la pizzeria.",
       "invalidResponse": "Il server ha restituito una risposta non valida.",
-      "slotUnavailable": "L'orario scelto è stato appena occupato. Scegli un altro orario."
+      "slotUnavailable": "L'orario scelto è stato appena occupato. Scegli un altro orario.",
+      "tooManyReservations": "Hai già 3 prenotazioni attive con questa email. Per prenotarne altre chiamaci allo 0823 833221."
     },
     "legalLinksAria": "Informazioni legali",
     "privacy": "Privacy",

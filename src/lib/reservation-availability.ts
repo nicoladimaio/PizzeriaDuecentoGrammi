@@ -9,11 +9,9 @@ type RomeNow = { dateKey: string; minutes: number };
 
 /** Giorni prenotabili a partire da oggi (incluso). */
 export const MAX_BOOKING_DAYS = 31;
-export const ACTIVE_RESERVATION_STATUSES = new Set([
-  "pending",
-  "confirmed",
-  "proposed",
-]);
+import { ACTIVE_RESERVATION_STATUSES } from "@/lib/reservation-limits";
+
+export { ACTIVE_RESERVATION_STATUSES };
 
 export const DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 export const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;

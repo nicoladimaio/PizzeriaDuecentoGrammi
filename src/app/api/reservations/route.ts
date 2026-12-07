@@ -21,6 +21,10 @@ import {
   resolveReservationSettings,
 } from "@/lib/reservation-availability";
 import { getRomeNow } from "@/lib/rome-time";
+import {
+  MAX_ACTIVE_RESERVATIONS_PER_EMAIL,
+  hasTooManyActiveReservations,
+} from "@/lib/reservation-limits";
 import { toAppLocale } from "@/lib/reservation-i18n";
 import { buildCancelUrl } from "@/lib/reservation-links";
 import { RESERVATIONS, writeLegacyStatusCopy } from "@/lib/reservation-store";
@@ -89,6 +93,28 @@ export async function POST(request: Request) {
     }
 
     const db = getAdminDb();
+    const emailKey = reservationData.email.toLowerCase();
+
+    // Troppe prenotazioni attive con la stessa email (maiuscole comprese):
+    // blocca l'uso del modulo per mandare a raffica email a indirizzi altrui.
+    const sameEmailSnapshot = await db
+      .collection(RESERVATIONS)
+      .where("emailKey", "==", emailKey)
+      .get();
+    if (
+      hasTooManyActiveReservations(
+        sameEmailSnapshot.docs.map((doc) => doc.data()),
+        getRomeNow().dateKey,
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error: `Hai già ${MAX_ACTIVE_RESERVATIONS_PER_EMAIL} prenotazioni attive con questa email. Per prenotarne altre chiamaci allo 0823 833221.`,
+          code: "too_many_reservations",
+        },
+        { status: 429 },
+      );
+    }
 
     // Il calendario mostra solo gli orari liberi, ma il server non si fida:
     // ricontrolla giorno, orario e posti prima di salvare.
@@ -105,6 +131,7 @@ export async function POST(request: Request) {
     }
     const totalCapacity = settings.capacityPerSlot;
 
+
     const nowIso = new Date().toISOString();
     const code = buildReservationCode();
     const reservationId = db.collection(RESERVATIONS).doc().id;
@@ -113,6 +140,7 @@ export async function POST(request: Request) {
     const reservationDoc = {
       ...reservationData,
       phone: normalizedPhone,
+      emailKey,
       legalAcceptedAt: nowIso,
       code,
       status: "pending",

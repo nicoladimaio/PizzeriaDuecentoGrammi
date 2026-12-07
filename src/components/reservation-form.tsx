@@ -441,7 +441,9 @@ export function ReservationForm() {
         setError(
           data.code === "captcha_failed"
             ? t("errors.captcha")
-            : locale === "it" && data.error
+            : data.code === "too_many_reservations"
+              ? t("errors.tooManyReservations")
+              : locale === "it" && data.error
               ? data.error
               : t("errors.send"),
         );
