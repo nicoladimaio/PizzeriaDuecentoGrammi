@@ -8092,119 +8092,381 @@ p {
   letter-spacing: 0.03em;
 }
 
-/* --- Sezione Utenti dell'area riservata --- */
+/* --- Sezione Utenti dell'area riservata ---
+   Righe con i permessi a pastiglie (accese verdi), tasto ⋯ per il resto. */
 
-.admin-users-list {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.7rem;
-}
-
-.admin-user-row {
+.admin-users-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.8rem;
   flex-wrap: wrap;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  gap: 0.8rem;
+}
+
+.admin-users-head h3 {
+  margin: 0;
+}
+
+.admin-users-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.admin-users-add svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.admin-users-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.admin-user-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  padding: 0.9rem 0.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.admin-user-row:first-child {
+  border-top: 0;
+}
+
+.admin-user-row[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+.admin-user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e6efee;
+  color: var(--accent);
+  font-weight: 800;
+  display: grid;
+  place-items: center;
 }
 
 .admin-user-main {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.05rem;
   min-width: 0;
 }
 
+.admin-user-main strong {
+  color: var(--ink);
+  line-height: 1.25;
+}
+
 .admin-user-self {
-  color: #627984;
-  font-weight: 500;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
 }
 
 .admin-user-email {
-  color: #4e646e;
+  color: var(--muted);
   font-size: 0.85rem;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-user-status {
-  font-size: 0.78rem;
-  color: #166534;
-}
-
-.admin-user-status.is-pending {
-  color: #a16207;
-}
-
-.admin-user-status.is-off {
-  color: #a02020;
-}
-
-.admin-user-perms {
-  font-size: 0.8rem;
-  color: #29424c;
-}
-
-.admin-user-actions {
   display: flex;
-  gap: 0.4rem;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
-.admin-user-delete {
-  color: #a02020;
+.admin-user-pill {
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.admin-user-pill.is-pending {
+  background: #fbf1df;
+  color: #8a5a10;
+}
+
+.admin-user-pill.is-off {
+  background: #eceeef;
+  color: #5f6a70;
+}
+
+.admin-user-link {
+  border: 0;
+  background: none;
+  padding: 0.2rem 0.1rem;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.admin-perm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.admin-perm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.75rem 0 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #7d8a90;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.admin-perm-chip .admin-nav-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.admin-perm-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.admin-perm-chip:disabled {
+  cursor: not-allowed;
+}
+
+.admin-perm-chip:focus-visible,
+.admin-user-link:focus-visible,
+.admin-user-menu button:focus-visible,
+.admin-user-role:focus-visible,
+.admin-toast button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-user-row.is-off .admin-user-main,
+.admin-user-row.is-off .admin-user-avatar,
+.admin-user-row.is-off .admin-perm-chips {
+  opacity: 0.5;
+}
+
+.admin-user-menu-wrap {
+  position: relative;
+}
+
+.admin-user-more {
+  color: var(--muted);
+}
+
+.admin-user-more svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.admin-user-more:hover {
+  background: var(--bg);
+}
+
+.admin-user-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(20, 40, 40, 0.14);
+  display: grid;
+}
+
+.admin-user-menu button {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 0.65rem 0.7rem;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-user-menu button:hover {
+  background: var(--bg);
+}
+
+.admin-user-menu button.is-danger {
+  color: #b23a26;
+}
+
+.admin-user-lock {
+  grid-column: 2 / -1;
+  justify-self: end;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.admin-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 250;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: admin-toast-in 220ms ease;
+}
+
+.admin-toast.is-error {
+  background: #8f2f1f;
+}
+
+.admin-toast button {
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes admin-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-toast {
+    animation: none;
+  }
+}
+
+.admin-user-modal {
+  width: min(480px, 95vw);
+}
+
+.admin-user-modal h3 {
+  margin: 0 0 0.8rem;
+}
+
+.admin-user-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.admin-user-field-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.admin-user-field .admin-perm-chips {
+  justify-content: flex-start;
+}
+
+.admin-user-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.admin-user-role {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.6rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.admin-user-role small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.admin-user-role[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #e6efee;
+}
+
+.admin-user-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
 }
 
 .admin-user-delete-confirm {
   background: #b42318;
 }
 
-.admin-user-modal {
-  width: min(560px, 95vw);
+@media (max-width: 720px) {
+  .admin-user-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .admin-user-row .admin-perm-chips {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .admin-user-menu-wrap {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .admin-user-lock {
+    justify-self: start;
+  }
 }
 
-.admin-user-perm-options {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.admin-user-perm-options legend {
-  font-weight: 700;
-  margin-bottom: 0.4rem;
-}
-
-.admin-user-perm-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  cursor: pointer;
-}
-
-.admin-user-perm-option input {
-  width: auto;
-  margin-top: 0.2rem;
-}
-
-.admin-user-perm-option span {
-  display: grid;
-  gap: 0.1rem;
-}
-
-.admin-user-perm-option small {
-  color: #627984;
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
 
 /* ===== Pannello riservato: barra laterale (≥ 768px) e menu del telefono =====
    Come la barra di Libra: sottile, sole icone, foglietto bianco e filo verde
