@@ -90,6 +90,19 @@ Ogni account ha nel claim Firebase `perms` i permessi `reservations`, `settings`
 
 Primo titolare (o per recuperare l'accesso): `npm run admin:bootstrap -- <email> --dry`, poi senza `--dry`.
 
+## Prova in locale con dati finti (emulatori)
+
+Il `.env` locale punta alla produzione: per provare pannello e prenotazioni senza toccarla si usano gli emulatori Firebase.
+
+```bash
+node scripts/dev-emulator-seed.mjs export <file.json>      # legge (solo lettura) menu e impostazioni
+npx firebase emulators:start --only auth,firestore,storage --project demo-dg
+# in un altro terminale, con FIRESTORE_EMULATOR_HOST=127.0.0.1:8181 e FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099:
+node scripts/dev-emulator-seed.mjs import <file.json>      # menu + utenti e prenotazioni finti
+```
+
+Poi `next dev` con `NEXT_PUBLIC_FIREBASE_EMULATORS=1`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-dg`, le tre variabili `*_EMULATOR_HOST` e chiavi finte per Resend/Telegram (le email non partono). Utenti di prova: `titolare@prova.it`, `cameriere@prova.it`, `cucina@prova.it`, password `prova1234`.
+
 ## Deploy (Netlify)
 
 Imposta le stesse variabili di `.env.example` nelle impostazioni del sito Netlify. Build: `npm run build`.

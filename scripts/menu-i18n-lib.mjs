@@ -18,6 +18,10 @@ export const loadEnvFile = (file) => {
 };
 
 export const getDb = () => {
+  // Con l'emulatore Firestore attivo si lavora sui dati finti (demo-dg).
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    return getFirestore(initializeApp({ projectId: "demo-dg" }));
+  }
   loadEnvFile(".env.local");
   loadEnvFile(".env");
   const { FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY } =
