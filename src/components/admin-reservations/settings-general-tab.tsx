@@ -12,115 +12,163 @@ type SettingsGeneralTabProps = {
   toggleWorkingDay: (day: number) => void;
 };
 
-/** Impostazioni: orari, intervallo e capienza. */
+const WEEKDAY_NAMES: Record<number, string> = {
+  0: "Domenica",
+  1: "Lunedì",
+  2: "Martedì",
+  3: "Mercoledì",
+  4: "Giovedì",
+  5: "Venerdì",
+  6: "Sabato",
+};
+
+const CAPACITY_MIN = 1;
+const CAPACITY_MAX = 500;
+const CAPACITY_STEP = 5;
+
+const clampCapacity = (value: number) =>
+  Math.min(CAPACITY_MAX, Math.max(CAPACITY_MIN, Math.round(value)));
+
+/** Impostazioni › Orari: servizio, capienza e giorni di apertura, a righe. */
 export function SettingsGeneralTab({
   setSettings,
   settings,
   toggleWorkingDay,
 }: SettingsGeneralTabProps) {
+  const setCapacity = (value: number) =>
+    setSettings((prev) => ({ ...prev, capacityPerSlot: clampCapacity(value) }));
+
   return (
-    <div className="admin-settings-tab-panel">
-  <div className="admin-settings-row admin-settings-row-3">
-    <div className="admin-settings-time-inline">
-      <label>
-        Orario apertura
-        <select
-          value={settings.openTime}
-          onChange={(event) =>
-            setSettings((prev) => ({
-              ...prev,
-              openTime: event.target.value,
-            }))
-          }
-        >
-          {halfHourTimeOptions.map((time) => (
-            <option key={time} value={time}>
-              {time}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Orario chiusura
-        <select
-          value={settings.closeTime}
-          onChange={(event) =>
-            setSettings((prev) => ({
-              ...prev,
-              closeTime: event.target.value,
-            }))
-          }
-        >
-          {halfHourTimeOptions.map((time) => (
-            <option key={time} value={time}>
-              {time}
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
-        <label className="admin-settings-interval-field">
-          Intervallo standard
-          <select
-            value={settings.slotMinutes}
-        onChange={(event) =>
-          setSettings((prev) => ({
-            ...prev,
-            slotMinutes:
-              Number(event.target.value) === 15 ? 15 : 30,
-          }))
-        }
-      >
-        {slotMinuteOptions.map((option) => (
-          <option key={option} value={option}>
-            {option} minuti
-          </option>
-        ))}
-      </select>
-    </label>
-        <div />
-  </div>
+    <div className="admin-set-groups">
+      <section className="admin-set-group">
+        <h3>Servizio</h3>
+        <ul className="admin-list admin-list-card">
+          <li>
+            <label className="admin-list-grow" htmlFor="admin-set-open">
+              Apertura
+            </label>
+            <select
+              id="admin-set-open"
+              className="admin-set-select"
+              value={settings.openTime}
+              onChange={(event) =>
+                setSettings((prev) => ({ ...prev, openTime: event.target.value }))
+              }
+            >
+              {halfHourTimeOptions.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
+          </li>
+          <li>
+            <label className="admin-list-grow" htmlFor="admin-set-close">
+              Chiusura
+            </label>
+            <select
+              id="admin-set-close"
+              className="admin-set-select"
+              value={settings.closeTime}
+              onChange={(event) =>
+                setSettings((prev) => ({ ...prev, closeTime: event.target.value }))
+              }
+            >
+              {halfHourTimeOptions.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
+          </li>
+          <li>
+            <label className="admin-list-grow" htmlFor="admin-set-slot">
+              Un turno ogni
+            </label>
+            <select
+              id="admin-set-slot"
+              className="admin-set-select"
+              value={settings.slotMinutes}
+              onChange={(event) =>
+                setSettings((prev) => ({
+                  ...prev,
+                  slotMinutes: Number(event.target.value) === 15 ? 15 : 30,
+                }))
+              }
+            >
+              {slotMinuteOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option} minuti
+                </option>
+              ))}
+            </select>
+          </li>
+        </ul>
+      </section>
 
-  <div>
-    <label>
-      Capienza per fascia oraria
-      <input
-        type="number"
-        min={1}
-        max={500}
-        value={settings.capacityPerSlot}
-        onChange={(event) => {
-          const parsed = Number(event.target.value);
-          if (!Number.isFinite(parsed) || parsed < 1) return;
-          const normalized = Math.min(500, Math.round(parsed));
-          setSettings((prev) => ({
-            ...prev,
-            capacityPerSlot: normalized,
-          }));
-        }}
-      />
-    </label>
-  </div>
+      <section className="admin-set-group">
+        <h3>Capienza</h3>
+        <ul className="admin-list admin-list-card">
+          <li>
+            <label className="admin-list-grow" htmlFor="admin-set-capacity">
+              Coperti per fascia oraria
+            </label>
+            <span className="admin-stepper">
+              <button
+                type="button"
+                aria-label="Meno coperti"
+                disabled={settings.capacityPerSlot <= CAPACITY_MIN}
+                onClick={() => setCapacity(settings.capacityPerSlot - CAPACITY_STEP)}
+              >
+                −
+              </button>
+              <input
+                id="admin-set-capacity"
+                type="number"
+                inputMode="numeric"
+                min={CAPACITY_MIN}
+                max={CAPACITY_MAX}
+                value={settings.capacityPerSlot}
+                onChange={(event) => {
+                  const parsed = Number(event.target.value);
+                  if (!Number.isFinite(parsed) || parsed < CAPACITY_MIN) return;
+                  setCapacity(parsed);
+                }}
+              />
+              <button
+                type="button"
+                aria-label="Più coperti"
+                disabled={settings.capacityPerSlot >= CAPACITY_MAX}
+                onClick={() => setCapacity(settings.capacityPerSlot + CAPACITY_STEP)}
+              >
+                +
+              </button>
+            </span>
+          </li>
+        </ul>
+      </section>
 
-  <div>
-    <p className="booking-step-title">Giorni lavorativi</p>
-    <div className="admin-inline-chips">
-      {weekdayOptions.map((day) => (
-        <button
-          key={day.key}
-          type="button"
-          className={
-            settings.workingDays.includes(day.key)
-              ? "booking-chip active"
-              : "booking-chip"
-          }
-          onClick={() => toggleWorkingDay(day.key)}
-        >
-          {day.label}
-        </button>
-      ))}
-    </div>
-  </div>
+      <section className="admin-set-group">
+        <h3>Giorni di apertura</h3>
+        <div className="admin-list-card admin-days">
+          {weekdayOptions.map((day) => {
+            const name = WEEKDAY_NAMES[day.key] ?? day.label;
+            return (
+              <button
+                key={day.key}
+                type="button"
+                className="admin-day"
+                aria-pressed={settings.workingDays.includes(day.key)}
+                aria-label={name}
+                title={name}
+                onClick={() => toggleWorkingDay(day.key)}
+              >
+                {name[0]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

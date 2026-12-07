@@ -108,12 +108,9 @@ export function AdminReservationsPanel({
   const [selectedAvailabilityWeekday, setSelectedAvailabilityWeekday] = useState(
     new Date().getDay(),
   );
-  const [availabilityActionsOpen, setAvailabilityActionsOpen] = useState(false);
   const [showCopyConfigModal, setShowCopyConfigModal] = useState(false);
   const [copySourceWeekday, setCopySourceWeekday] = useState(new Date().getDay());
   const [copyTargetWeekdays, setCopyTargetWeekdays] = useState<number[]>([]);
-  const settingsTabsRef = useRef<HTMLDivElement | null>(null);
-  const availabilityWeekdayStripRef = useRef<HTMLDivElement | null>(null);
   const [reservationsView, setReservationsView] = useState<
     "open" | "confirmed"
   >(initialView ?? "confirmed");
@@ -886,7 +883,6 @@ export function AdminReservationsPanel({
     }));
     setSettingsToast("Configurazione slot ripristinata.");
     setSettingsError(null);
-    setAvailabilityActionsOpen(false);
   };
 
   const deleteReservation = async (code: string) => {
@@ -1113,56 +1109,6 @@ export function AdminReservationsPanel({
   }, [settingsToast]);
 
   useEffect(() => {
-    const container = settingsTabsRef.current;
-    if (!container) return;
-
-    const activeTab = container.querySelector<HTMLButtonElement>(
-      '[role="tab"][aria-selected="true"]',
-    );
-    if (!activeTab) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      activeTab.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [settingsTab]);
-
-  useEffect(() => {
-    if (settingsTab !== "availability") return;
-
-    const container = availabilityWeekdayStripRef.current;
-    if (!container) return;
-
-    const activeDay = container.querySelector<HTMLButtonElement>(
-      '[role="tab"][aria-selected="true"]',
-    );
-    if (!activeDay) return;
-
-    let frame = 0;
-    const timer = window.setTimeout(() => {
-      frame = window.requestAnimationFrame(() => {
-        activeDay.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "center",
-        });
-      });
-    }, 40);
-
-    return () => {
-      window.clearTimeout(timer);
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-      }
-    };
-  }, [selectedAvailabilityWeekday, settingsTab]);
-
-  useEffect(() => {
     if (!hasUnsavedSettingsChanges) {
       return;
     }
@@ -1362,7 +1308,19 @@ export function AdminReservationsPanel({
       {settingsOnly ? (
         <AdminPageHead
           title="Impostazioni"
-          subtitle="Apertura, chiusura e intervallo standard servono a creare da soli gli orari prenotabili."
+          subtitle="Come funzionano le prenotazioni dal sito."
+          actions={
+            <AdminSegmented
+              label="Impostazioni prenotazioni"
+              value={settingsTab}
+              options={[
+                { value: "general", label: "Orari" },
+                { value: "availability", label: "Fasce orarie" },
+                { value: "exceptions", label: "Date speciali" },
+              ]}
+              onChange={setSettingsTab}
+            />
+          }
         />
       ) : (
         <AdminPageHead
@@ -1448,58 +1406,11 @@ export function AdminReservationsPanel({
           ) : null}
         </section>
       ) : (
-        <section className="card-block admin-settings-landing">
+        <section className="admin-settings-landing">
           {settingsLoading ? (
             <p className="section-subtitle">Caricamento impostazioni...</p>
           ) : (
             <div className="booking-form">
-              <div
-                ref={settingsTabsRef}
-                className="admin-settings-tabs"
-                role="tablist"
-                aria-label="Impostazioni prenotazioni"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={settingsTab === "general"}
-                  className={
-                    settingsTab === "general"
-                      ? "admin-settings-tab active"
-                      : "admin-settings-tab"
-                  }
-                  onClick={() => setSettingsTab("general")}
-                >
-                  Generale
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={settingsTab === "availability"}
-                  className={
-                    settingsTab === "availability"
-                      ? "admin-settings-tab active"
-                      : "admin-settings-tab"
-                  }
-                  onClick={() => setSettingsTab("availability")}
-                >
-                  Disponibilita orarie
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={settingsTab === "exceptions"}
-                  className={
-                    settingsTab === "exceptions"
-                      ? "admin-settings-tab active"
-                      : "admin-settings-tab"
-                  }
-                  onClick={() => setSettingsTab("exceptions")}
-                >
-                  Date speciali
-                </button>
-              </div>
-
               {settingsTab === "general" ? (
                 <SettingsGeneralTab
                   setSettings={setSettings}
@@ -1510,12 +1421,9 @@ export function AdminReservationsPanel({
 
               {settingsTab === "availability" ? (
                 <SettingsAvailabilityTab
-                  availabilityActionsOpen={availabilityActionsOpen}
-                  availabilityWeekdayStripRef={availabilityWeekdayStripRef}
                   regenerateWeeklySlotAvailability={regenerateWeeklySlotAvailability}
                   selectedAvailabilitySlots={selectedAvailabilitySlots}
                   selectedAvailabilityWeekday={selectedAvailabilityWeekday}
-                  setAvailabilityActionsOpen={setAvailabilityActionsOpen}
                   setSelectedAvailabilityWeekday={setSelectedAvailabilityWeekday}
                   setShowCopyConfigModal={setShowCopyConfigModal}
                   settings={settings}
@@ -1533,20 +1441,32 @@ export function AdminReservationsPanel({
               />
               ) : null}
 
-              <div className="booking-step-actions">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  disabled={settingsSaving}
-                  onClick={() => void saveSettings()}
-                >
-                  {settingsSaving ? "Salvataggio..." : "Salva impostazioni"}
-                </button>
-              </div>
             </div>
           )}
 
           {settingsError ? <p className="error-text">{settingsError}</p> : null}
+
+          {hasUnsavedSettingsChanges ? (
+            <div className="admin-savebar" role="region" aria-label="Modifiche non salvate">
+              <span>Modifiche non salvate</span>
+              <button
+                type="button"
+                className="admin-savebar-ghost"
+                disabled={settingsSaving}
+                onClick={discardUnsavedSettingsChanges}
+              >
+                Annulla
+              </button>
+              <button
+                type="button"
+                className="admin-savebar-save"
+                disabled={settingsSaving}
+                onClick={() => void saveSettings()}
+              >
+                {settingsSaving ? "Salvataggio..." : "Salva"}
+              </button>
+            </div>
+          ) : null}
         </section>
       )}
 

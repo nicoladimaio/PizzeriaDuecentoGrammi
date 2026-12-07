@@ -1,3 +1,5 @@
+import { AdminUiIcon } from "@/components/admin-ui-icon";
+import { formatLongDate } from "@/lib/admin-format";
 import type { ReservationSettings } from "@/types/reservation";
 
 type SettingsExceptionsTabProps = {
@@ -7,7 +9,55 @@ type SettingsExceptionsTabProps = {
   settings: ReservationSettings;
 };
 
-/** Impostazioni: ferie e aperture straordinarie. */
+function DateGroup({
+  title,
+  addLabel,
+  empty,
+  dates,
+  onAdd,
+  onRemove,
+}: {
+  title: string;
+  addLabel: string;
+  empty: string;
+  dates: string[];
+  onAdd: () => void;
+  onRemove: (value: string) => void;
+}) {
+  return (
+    <section className="admin-set-group">
+      <div className="admin-set-group-head">
+        <h3>{title}</h3>
+        <button type="button" className="admin-link-btn" onClick={onAdd} aria-label={addLabel}>
+          + Aggiungi
+        </button>
+      </div>
+      <ul className="admin-list admin-list-card">
+        {dates.length === 0 ? (
+          <li>
+            <span className="admin-list-sub">{empty}</span>
+          </li>
+        ) : (
+          [...dates].sort().map((value) => (
+            <li key={value}>
+              <span className="admin-list-grow admin-list-title">{formatLongDate(value)}</span>
+              <button
+                type="button"
+                className="admin-ghost-icon"
+                aria-label={`Togli ${formatLongDate(value)}`}
+                onClick={() => onRemove(value)}
+              >
+                <AdminUiIcon name="close" />
+              </button>
+            </li>
+          ))
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/** Impostazioni › Date speciali: chiusure e aperture straordinarie. */
 export function SettingsExceptionsTab({
   openCalendarPicker,
   removeHoliday,
@@ -15,67 +65,23 @@ export function SettingsExceptionsTab({
   settings,
 }: SettingsExceptionsTabProps) {
   return (
-    <div className="admin-settings-tab-panel">
-      <div className="admin-chip-head">
-        <p className="booking-step-title">
-          Festività / chiusure straordinarie
-        </p>
-        <button
-          type="button"
-          className="admin-add-chip-btn"
-          onClick={() => openCalendarPicker("holiday")}
-          aria-label="Aggiungi chiusura straordinaria"
-        >
-          +
-        </button>
-      </div>
-
-      <div className="admin-inline-chips admin-chip-scroll">
-        {settings.holidays.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className="booking-chip"
-            onClick={() => removeHoliday(value)}
-          >
-            {value} ×
-          </button>
-        ))}
-      </div>
-
-      <div
-        className="admin-chip-head"
-        style={{ marginTop: "0.65rem" }}
-      >
-        <p className="booking-step-title">Aperture straordinarie</p>
-        <button
-          type="button"
-          className="admin-add-chip-btn"
-          onClick={() => openCalendarPicker("opening")}
-          aria-label="Aggiungi apertura straordinaria"
-        >
-          +
-        </button>
-      </div>
-      <div className="admin-inline-chips admin-chip-scroll">
-        {settings.specialOpenings.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className="booking-chip"
-            onClick={() => removeSpecialOpening(value)}
-          >
-            {value} ×
-          </button>
-        ))}
-      </div>
-
-      {settings.holidays.length === 0 &&
-      settings.specialOpenings.length === 0 ? (
-        <p className="admin-settings-empty-note">
-          Nessuna data speciale configurata.
-        </p>
-      ) : null}
+    <div className="admin-set-groups">
+      <DateGroup
+        title="Chiusure"
+        addLabel="Aggiungi una chiusura"
+        empty="Nessuna chiusura in programma."
+        dates={settings.holidays}
+        onAdd={() => openCalendarPicker("holiday")}
+        onRemove={removeHoliday}
+      />
+      <DateGroup
+        title="Aperture straordinarie"
+        addLabel="Aggiungi un'apertura straordinaria"
+        empty="Nessuna apertura straordinaria."
+        dates={settings.specialOpenings}
+        onAdd={() => openCalendarPicker("opening")}
+        onRemove={removeSpecialOpening}
+      />
     </div>
   );
 }
