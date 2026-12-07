@@ -11,6 +11,12 @@ const getAdminApp = () => {
     return getApps()[0];
   }
 
+  // Prove in locale sugli emulatori Firebase (mai impostata su Netlify):
+  // niente credenziali, nessun accesso ai dati veri.
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    return initializeApp({ projectId: "demo-dg" });
+  }
+
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error("Firebase Admin env non configurato.");
   }

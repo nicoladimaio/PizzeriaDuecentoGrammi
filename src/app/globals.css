@@ -8243,3 +8243,117 @@ p {
   font-weight: 700;
   letter-spacing: 0.03em;
 }
+
+/* --- Sezione Utenti dell'area riservata --- */
+
+.admin-users-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.admin-user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.admin-user-main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.admin-user-self {
+  color: #627984;
+  font-weight: 500;
+}
+
+.admin-user-email {
+  color: #4e646e;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-user-status {
+  font-size: 0.78rem;
+  color: #166534;
+}
+
+.admin-user-status.is-pending {
+  color: #a16207;
+}
+
+.admin-user-status.is-off {
+  color: #a02020;
+}
+
+.admin-user-perms {
+  font-size: 0.8rem;
+  color: #29424c;
+}
+
+.admin-user-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.admin-user-delete {
+  color: #a02020;
+}
+
+.admin-user-delete-confirm {
+  background: #b42318;
+}
+
+.admin-user-modal {
+  width: min(560px, 95vw);
+}
+
+.admin-user-perm-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.admin-user-perm-options legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.admin-user-perm-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.admin-user-perm-option input {
+  width: auto;
+  margin-top: 0.2rem;
+}
+
+.admin-user-perm-option span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.admin-user-perm-option small {
+  color: #627984;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}

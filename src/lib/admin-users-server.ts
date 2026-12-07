@@ -23,7 +23,10 @@ export const toStaffUser = (record: UserRecord): StaffUser => ({
   name: record.displayName ?? "",
   perms: readPermissions(record.customClaims),
   disabled: record.disabled,
-  invitePending: !record.metadata.lastSignInTime,
+  // Invito in attesa finché la persona non ha scelto la password dal link.
+  invitePending: !record.providerData.some(
+    (provider) => provider.providerId === "password",
+  ),
   lastSignInAt: record.metadata.lastSignInTime
     ? new Date(record.metadata.lastSignInTime).toISOString()
     : null,

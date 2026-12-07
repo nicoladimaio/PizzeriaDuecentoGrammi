@@ -14,7 +14,8 @@
     "menu:i18n:import": "node --experimental-strip-types --no-warnings scripts/menu-i18n-import.mjs",
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-dg \"node --test tests/rules/rules.test.mjs\"",
-    "admin:bootstrap": "node scripts/admin-users-bootstrap.mjs"
+    "admin:bootstrap": "node scripts/admin-users-bootstrap.mjs",
+    "test:users-api": "firebase emulators:exec --only auth,firestore --project demo-dg \"node tests/e2e/admin-users-api.mjs\""
   },
   "keywords": [
     "nextjs",

@@ -18,6 +18,7 @@ import {
 } from "@/lib/admin-session";
 import { AdminMenuPanel } from "@/components/admin-menu-panel";
 import { AdminReservationsPanel } from "@/components/admin-reservations-panel";
+import { AdminUsersPanel } from "@/components/admin-users-panel";
 import type { SettingsLeaveGuard } from "@/components/admin-reservations/types";
 import type { ReservationSettings, ReservationStatus } from "@/types/reservation";
 import { defaultSettings } from "@/components/admin-reservations/settings";
@@ -686,6 +687,8 @@ export function AdminDashboard({
       ) : null}
 
       {activeSection === "menu" ? <AdminMenuPanel /> : null}
+
+      {activeSection === "users" ? <AdminUsersPanel /> : null}
 
       {activeSection === "reservations" ? (
         <AdminReservationsPanel highlightedCode={highlightedCode} />
