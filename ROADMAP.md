@@ -26,7 +26,7 @@ Codice pronto (vedi `docs/superpowers/specs/2026-12-07-utenti-francese-sicurezza
 3. Push unico, controllo del permalink, pubblicazione.
 4. Subito dopo: `firebase deploy --only firestore:rules,storage` (regole a permessi, senza email).
 5. Togliere `NEXT_PUBLIC_ADMIN_EMAILS` dalle variabili di Netlify (non serve più).
-6. Prove dell'utente: login dello zio; sezione Utenti: creare un utente "solo Prenotazioni" con un'email personale, ricevere l'invito, scegliere la password, entrare e vedere solo Prenotazioni; sito in francese con una prenotazione di prova.
+6. Prove dell'utente: login dello zio; sezione Utenti: aggiungere una persona col ruolo Sala (solo Prenotazioni) con un'email personale, ricevere l'invito, scegliere la password, entrare e vedere solo Prenotazioni; sito in francese con una prenotazione di prova.
 
 Nello stesso rilascio, il pannello rinnovato (vedi `docs/superpowers/specs/2026-12-07-pannello-barra-laterale-design.md`):
 - barra laterale sottile a sole icone sul computer e sul tablet (da 768px), barra in alto con menu che scorre sul telefono, al posto della barra in basso;
@@ -34,6 +34,8 @@ Nello stesso rilascio, il pannello rinnovato (vedi `docs/superpowers/specs/2026-
 - Esci porta sempre alla pagina di accesso (prima a volte alla home del sito, a volte all'accesso); tolto il tasto "Logout" dentro le Impostazioni;
 - stile più calmo: schede bianche senza sfumature, un solo colore d'azione, titoli in Manrope;
 - nessuno può cambiare i propri permessi: li cambia solo un altro utente con il permesso Utenti.
+- in alto nella barra e nel menu del telefono la spiga della pizzeria al posto del "200";
+- sezione Utenti più semplice (vedi `docs/superpowers/specs/2026-12-07-utenti-permessi-in-riga-design.md`): i permessi si accendono e spengono con un tocco sulle pastiglie della riga, salvataggio subito con Annulla; Rimanda invito solo per chi non è ancora entrato; Cambia nome, Disattiva ed Elimina nel tasto ⋯; **Aggiungi persona** con i ruoli veloci Sala, Cucina, Gestione.
 
 Controlli nelle console (non nel codice):
 - Netlify: `TURNSTILE_SECRET_KEY` e `NEXT_PUBLIC_TURNSTILE_SITE_KEY` impostate (se mancano il server non verifica il captcha).

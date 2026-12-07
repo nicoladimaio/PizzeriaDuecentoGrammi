@@ -86,7 +86,7 @@ Prova delle regole sull'emulatore (progetto finto, nessun dato reale): `npm run 
 
 ## Utenti e permessi dell'area riservata
 
-Ogni account ha nel claim Firebase `perms` i permessi `reservations`, `settings`, `menu`, `users`. Regole, API e pannello leggono solo quelli: nessuna email è scritta nel codice. Gli utenti si gestiscono dalla sezione **Utenti** del pannello (serve il permesso Utenti): il nuovo utente riceve un'email per scegliere la password.
+Ogni account ha nel claim Firebase `perms` i permessi `reservations`, `settings`, `menu`, `users`. Regole, API e pannello leggono solo quelli: nessuna email è scritta nel codice. Gli utenti si gestiscono dalla sezione **Utenti** del pannello (serve il permesso Utenti): il nuovo utente riceve un'email per scegliere la password. I permessi si cambiano toccando le pastiglie nella riga di ogni persona (si salvano subito); il resto sta nel tasto ⋯.
 
 Primo titolare (o per recuperare l'accesso): `npm run admin:bootstrap -- <email> --dry`, poi senza `--dry`.
 
