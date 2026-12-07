@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AdminChangePassword } from "@/components/admin-change-password";
 import { AdminUiIcon } from "@/components/admin-nav-icon";
 
 type AdminProfileMenuProps = {
@@ -23,6 +25,7 @@ export function AdminProfileMenu({
   placement,
 }: AdminProfileMenuProps) {
   const [open, setOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const initial = (name.trim() || email.trim()).charAt(0).toUpperCase() || "?";
 
@@ -64,6 +67,17 @@ export function AdminProfileMenu({
           {error ? <p className="error-text">{error}</p> : null}
           <button
             type="button"
+            className="admin-profile-logout admin-profile-password"
+            onClick={() => {
+              setOpen(false);
+              setChangingPassword(true);
+            }}
+          >
+            <AdminUiIcon name="lock" />
+            Cambia password
+          </button>
+          <button
+            type="button"
             className="admin-profile-logout"
             onClick={() => {
               setOpen(false);
@@ -75,6 +89,12 @@ export function AdminProfileMenu({
           </button>
         </div>
       ) : null}
+      {changingPassword
+        ? createPortal(
+            <AdminChangePassword onClose={() => setChangingPassword(false)} />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

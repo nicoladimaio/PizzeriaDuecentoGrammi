@@ -629,3 +629,41 @@ export const sendStaffInviteEmail = async (
     html,
   });
 };
+
+// --- Password dimenticata --------------------------------------------------
+
+export const sendStaffPasswordResetEmail = async (params: {
+  toEmail: string;
+  name: string;
+  /** Pagina del sito per scegliere la nuova password. */
+  link: string;
+}): Promise<void> => {
+  const greeting = `Ciao ${params.name},`;
+  const intro =
+    "hai chiesto di cambiare la password dell'area riservata di Duecento Grammi. Sceglila dal pulsante qui sotto.";
+  const note =
+    "Se non sei stato tu, ignora questa email: la password resta quella di prima. Il link scade dopo un po' di tempo.";
+
+  const html = wrapEmailLayout(
+    "Nuova password",
+    `${paragraphHtml(`${escapeHtml(greeting)}<br />${escapeHtml(intro)}`)}
+    <p style="margin:16px 0 0;">${buttonHtml(params.link, "Scegli la nuova password", "#234452")}</p>
+    <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#7a8a93;">${escapeHtml(note)}</p>`,
+  );
+
+  const text = [
+    greeting,
+    intro,
+    "",
+    `Scegli la nuova password: ${params.link}`,
+    "",
+    note,
+  ].join("\n");
+
+  await sendWithResend({
+    to: params.toEmail,
+    subject: "Nuova password per l'area riservata Duecento Grammi",
+    text,
+    html,
+  });
+};

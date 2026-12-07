@@ -3,8 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ADMIN_PERMISSIONS, readPermissions } from "@/lib/admin-permissions";
 import type { StaffUser } from "@/lib/admin-users";
-import { sendStaffInviteEmail } from "@/lib/email";
+import { sendStaffInviteEmail, sendStaffPasswordResetEmail } from "@/lib/email";
 import { getAdminAuth } from "@/lib/firebase-admin";
+import { sitePasswordLink } from "@/lib/password-link";
+import { SITE_URL } from "@/lib/seo";
 
 // Operazioni sugli utenti dell'area riservata con Firebase Admin (solo server).
 
@@ -64,10 +66,14 @@ export const setStaffPermissions = async (
   await auth.revokeRefreshTokens(record.uid);
 };
 
+/** Link alla pagina del sito per scegliere (o cambiare) la password. */
+const passwordLinkFor = async (email: string) =>
+  sitePasswordLink(await getAdminAuth().generatePasswordResetLink(email), SITE_URL);
+
 /** Manda l'email con il link per scegliere la password. */
 export const sendInvite = async (user: StaffUser): Promise<boolean> => {
   try {
-    const link = await getAdminAuth().generatePasswordResetLink(user.email);
+    const link = await passwordLinkFor(user.email);
     await sendStaffInviteEmail({
       toEmail: user.email,
       name: user.name || user.email,
@@ -78,6 +84,30 @@ export const sendInvite = async (user: StaffUser): Promise<boolean> => {
   } catch (error) {
     console.error("Errore invio invito utente", error);
     return false;
+  }
+};
+
+/**
+ * "Password dimenticata?": l'email parte solo verso account del personale
+ * attivi. Chi chiede non sa mai se l'indirizzo esiste (risposta sempre uguale).
+ */
+export const sendPasswordResetIfStaff = async (email: string): Promise<void> => {
+  let record: UserRecord;
+  try {
+    record = await getAdminAuth().getUserByEmail(email);
+  } catch {
+    return;
+  }
+  if (record.disabled || !record.email) return;
+  if (readPermissions(record.customClaims).length === 0) return;
+  try {
+    await sendStaffPasswordResetEmail({
+      toEmail: record.email,
+      name: record.displayName || record.email,
+      link: await passwordLinkFor(record.email),
+    });
+  } catch (error) {
+    console.error("Errore invio email password", error);
   }
 };
 

@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
 import { getClientAuth } from "@/lib/firebase-auth";
+import { AdminAuthShell, AdminBootSpinner } from "@/components/admin-auth-shell";
+import { AdminForgotPassword } from "@/components/admin-forgot-password";
 import {
   getUserPermissions,
   isAdminSessionExpired,
@@ -12,8 +14,10 @@ import {
   resetAdminLoggingOut,
 } from "@/lib/admin-session";
 
-export function AdminLoginForm() {
+export function AdminLoginForm({ initialEmail = "" }: { initialEmail?: string }) {
   const router = useRouter();
+  const [email, setEmail] = useState(initialEmail);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +85,6 @@ export function AdminLoginForm() {
     setLoading(true);
 
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "").trim();
 
     try {
@@ -90,7 +93,7 @@ export function AdminLoginForm() {
       markAdminActivity(true);
       const credentials = await signInWithEmailAndPassword(
         auth,
-        email,
+        email.trim(),
         password,
       );
       // Token rinnovato: contiene i permessi aggiornati dal titolare.
@@ -116,73 +119,78 @@ export function AdminLoginForm() {
   // Mentre si controlla se si è già dentro: solo un cerchio che gira, così chi
   // è già collegato non vede comparire e sparire la pagina di accesso.
   if (checkingSession) {
+    return <AdminBootSpinner label="Verifica dell'accesso in corso" />;
+  }
+
+  if (forgotOpen) {
     return (
-      <main className="page-main admin-boot" role="status" aria-live="polite">
-        <span className="admin-spinner" aria-hidden />
-        <span className="sr-only">Verifica dell&apos;accesso in corso</span>
-      </main>
+      <AdminAuthShell
+        title="Password dimenticata"
+        subtitle="Scrivi la tua email: ti mandiamo il link per sceglierne una nuova."
+      >
+        <AdminForgotPassword
+          initialEmail={email}
+          onBack={() => setForgotOpen(false)}
+        />
+      </AdminAuthShell>
     );
   }
 
   return (
-    <main className="page-main">
-      <section className="hero-mini admin-hero">
-        <div className="container">
-          <p className="hero-kicker">Area riservata</p>
-          <h1>Accesso Amministratore</h1>
+    <AdminAuthShell
+      title="Accesso Amministratore"
+      subtitle="Accesso solo per account autorizzati."
+    >
+      <form className="booking-form admin-login-form" onSubmit={onSubmit}>
+        <div className="admin-login-fields">
+          <label>
+            Email
+            <input
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
+          <label>
+            Password
+            <span className="admin-password-field">
+              <input
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="admin-password-toggle"
+                aria-label={showPassword ? "Nascondi password" : "Mostra password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((prev) => !prev)}
+              >
+                {showPassword ? "🙈" : "👁"}
+              </button>
+            </span>
+          </label>
         </div>
-      </section>
-
-      <div className="container narrow admin-login-shell">
-        <div className="card-block admin-login-card">
-          <p className="section-subtitle">
-            Accesso solo per account autorizzati.
-          </p>
-          <form className="booking-form admin-login-form" onSubmit={onSubmit}>
-            <div className="admin-login-fields">
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  required
-                />
-              </label>
-              <label>
-                Password
-                <span className="admin-password-field">
-                  <input
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="admin-password-toggle"
-                    aria-label={
-                      showPassword ? "Nascondi password" : "Mostra password"
-                    }
-                    aria-pressed={showPassword}
-                    onClick={() => setShowPassword((prev) => !prev)}
-                  >
-                    {showPassword ? "🙈" : "👁"}
-                  </button>
-                </span>
-              </label>
-            </div>
-            <button
-              className="btn-primary admin-login-submit"
-              type="submit"
-              disabled={loading}
-            >
-              {loading ? "Accesso..." : "Accedi"}
-            </button>
-            {error ? <p className="error-text">{error}</p> : null}
-          </form>
-        </div>
-      </div>
-    </main>
+        <button
+          className="btn-primary admin-login-submit"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "Accesso..." : "Accedi"}
+        </button>
+        {error ? <p className="error-text">{error}</p> : null}
+        <button
+          type="button"
+          className="admin-link-btn admin-login-forgot"
+          onClick={() => setForgotOpen(true)}
+        >
+          Password dimenticata?
+        </button>
+      </form>
+    </AdminAuthShell>
   );
 }

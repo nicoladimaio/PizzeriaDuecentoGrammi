@@ -2109,6 +2109,37 @@ p {
   justify-items: center;
 }
 
+.admin-login-forgot {
+  justify-self: center;
+  margin-top: 0.25rem;
+}
+
+.admin-auth-done {
+  display: grid;
+  gap: 1rem;
+  width: min(360px, 100%);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.admin-auth-done p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.admin-auth-done .btn-primary,
+.admin-auth-done .btn-secondary {
+  justify-self: center;
+}
+
+.admin-profile-password {
+  margin-top: 14px;
+}
+
+.admin-profile-password + .admin-profile-logout {
+  margin-top: 6px;
+}
+
 .admin-login-fields {
   width: min(360px, 100%);
   display: grid;
@@ -7346,14 +7377,18 @@ p {
   filter: none;
 }
 
-.admin-page-main .btn-secondary {
+.admin-page-main .btn-secondary,
+.admin-modal .btn-secondary,
+.admin-auth-done .btn-secondary {
   background: #fff;
   color: var(--ink);
   border: 1px solid rgba(31, 42, 49, 0.14);
   border-radius: 12px;
 }
 
-.admin-page-main .btn-secondary:hover {
+.admin-page-main .btn-secondary:hover,
+.admin-modal .btn-secondary:hover,
+.admin-auth-done .btn-secondary:hover {
   background: #f3f6f6;
   transform: none;
   filter: none;

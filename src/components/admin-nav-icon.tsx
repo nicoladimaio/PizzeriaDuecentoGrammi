@@ -71,12 +71,14 @@ export function AdminNavIcon({ icon }: { icon: AdminSection }) {
   );
 }
 
-type UiIcon = "site" | "logout" | "burger" | "close";
+type UiIcon = "site" | "logout" | "lock" | "burger" | "close";
 
 const UI_PATHS: Record<UiIcon, string[]> = {
   // Freccia che esce da un riquadro: si va al sito pubblico.
   site: ["M14 4h6v6", "M20 4l-8.5 8.5", "M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"],
   logout: ["M14 5h3.5A1.5 1.5 0 0 1 19 6.5v11a1.5 1.5 0 0 1-1.5 1.5H14", "M10 8l-4 4 4 4", "M6 12h9"],
+  // Lucchetto: cambia password.
+  lock: ["M7 11V8a5 5 0 0 1 10 0v3", "M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z"],
   burger: ["M4 7h16", "M4 12h16", "M4 17h16"],
   close: ["M6 6l12 12", "M18 6L6 18"],
 };
