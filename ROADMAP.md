@@ -27,6 +27,7 @@ Cosa cambia:
 - **Pannello**: niente pizza durante il caricamento (solo un cerchio discreto) e niente lampo della pagina di accesso se si è già dentro; il menu si apre sulla prima categoria e non più su Amari; il menu ⋯ accanto a Traduzioni non finisce sotto la ricerca; fasce orarie e tutte le sezioni controllate sul telefono.
 - **Home del pannello** più semplice: solo «Da gestire» e «Stasera · N coperti» (chi non gestisce prenotazioni vede i tasti delle sue sezioni).
 - **Prenotazioni** in una sola pagina: in alto «Da gestire» (solo se c'è qualcosa), sotto le confermate del giorno.
+- **Sei ritocchi** (vedi `docs/superpowers/specs/2026-12-07-pannello-sei-ritocchi-design.md`): finestra del piatto in una sola pagina (foto, nome, prezzo, categoria; ingredienti con allergeni; descrizione; «Altro» chiuso); Prenotazioni e Impostazioni in una colonna stretta sul computer; Impostazioni › Orari con riepilogo in cima e una sola scheda; nel Menu Piatti | Ingredienti fermi sotto il titolo, un solo pulsante Nuovo piatto / Nuovo ingrediente e Traduzioni nel ⋯.
 
 Dopo il push: controllare il permalink, pubblicare, poi provare (1) un invito vero: il link dell'email deve aprire la pagina del sito; (2) Password dimenticata? con la propria email; (3) l'accesso da Safari sull'iPhone con l'utente invitato.
 
