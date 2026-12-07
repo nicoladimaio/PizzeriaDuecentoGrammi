@@ -60,12 +60,10 @@ import { SettingsCalendarPickerModal } from "@/components/admin-reservations/set
 export function AdminReservationsPanel({
   highlightedCode,
   settingsOnly,
-  onLogout,
   onSettingsLeaveGuardChange,
 }: {
   highlightedCode?: string;
   settingsOnly?: boolean;
-  onLogout?: () => void | Promise<void>;
   onSettingsLeaveGuardChange?: (guard: SettingsLeaveGuard | null) => void;
 }) {
   const [loading, setLoading] = useState(true);
@@ -1442,17 +1440,6 @@ export function AdminReservationsPanel({
                 Apertura, chiusura e intervallo standard vengono usati per
                 generare automaticamente gli slot orari disponibili.
               </p>
-            </div>
-            <div className="admin-reservations-head-actions">
-              {onLogout ? (
-                <button
-                  type="button"
-                  className="admin-mini-btn admin-settings-logout"
-                  onClick={() => void onLogout()}
-                >
-                  Logout
-                </button>
-              ) : null}
             </div>
           </div>
 

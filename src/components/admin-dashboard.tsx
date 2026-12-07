@@ -27,9 +27,15 @@ import type { ReservationSettings, ReservationStatus } from "@/types/reservation
 import { defaultSettings } from "@/components/admin-reservations/settings";
 import {
   canOpenSection,
+  permissionsSummary,
   sectionTitle,
+  visibleNavItems,
   type AdminSection,
 } from "@/lib/admin-nav";
+import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import { AdminNavIcon } from "@/components/admin-nav-icon";
+import { AdminProfileMenu } from "@/components/admin-profile-menu";
+import { AdminSidebar } from "@/components/admin-sidebar";
 
 type ReservationSummary = {
   date?: unknown;
@@ -63,70 +69,6 @@ const formatDashboardDate = () =>
     month: "long",
   }).format(new Date());
 
-function AdminNavIcon({ icon }: { icon: AdminSection }) {
-  const commonProps = {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    className: "admin-bottom-icon-svg",
-    "aria-hidden": true,
-  };
-
-  if (icon === "home") {
-    return (
-      <svg {...commonProps}>
-        <path d="M3 10.5L12 3l9 7.5" />
-        <path d="M5 9.5V21h14V9.5" />
-        <path d="M9.5 21v-6h5v6" />
-      </svg>
-    );
-  }
-
-  if (icon === "reservations") {
-    return (
-      <svg {...commonProps}>
-        <rect x="4" y="5" width="16" height="15" rx="2.5" />
-        <path d="M8 3.5v3" />
-        <path d="M16 3.5v3" />
-        <path d="M4 9.5h16" />
-        <path d="M8 13h3" />
-        <path d="M8 16.5h6" />
-      </svg>
-    );
-  }
-
-  if (icon === "menu") {
-    return (
-      <svg {...commonProps}>
-        <path d="M5 4.5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z" />
-        <path d="M8 8h8" />
-        <path d="M8 12h8" />
-        <path d="M8 16h5" />
-      </svg>
-    );
-  }
-
-  if (icon === "users") {
-    return (
-      <svg {...commonProps}>
-        <circle cx="9" cy="8" r="3.2" />
-        <path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
-        <circle cx="17" cy="9" r="2.4" />
-        <path d="M15.8 14.3c2.3.2 4 1.8 4.7 4.7" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg {...commonProps}>
-      <path d="M15.4 8.6l-.6-1.45-1.5.2-.95-1.15-1.15.95-1.45-.6-.6 1.45-1.5.2.2 1.5-1.15.95.95 1.15-.6 1.45 1.45.6.2 1.5 1.5-.2.95 1.15 1.15-.95 1.45.6.6-1.45 1.5-.2-.2-1.5 1.15-.95-.95-1.15.6-1.45-1.45-.6-.2-1.5Z" />
-    </svg>
-  );
-}
-
 export function AdminDashboard({
   initialSection,
   highlightedCode,
@@ -138,6 +80,7 @@ export function AdminDashboard({
   const [booting, setBooting] = useState(true);
   const [perms, setPerms] = useState<AdminPermission[]>([]);
   const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
   const [activeSection, setActiveSection] = useState<AdminSection>(
     initialSection ?? "home",
   );
@@ -158,6 +101,7 @@ export function AdminDashboard({
   const [leavingAfterSave, setLeavingAfterSave] = useState(false);
   const [pendingLogout, setPendingLogout] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [pendingGoToSite, setPendingGoToSite] = useState(false);
 
   useEffect(() => {
     const auth = getClientAuth();
@@ -210,6 +154,7 @@ export function AdminDashboard({
         canOpenSection(currentPerms, current) ? current : "home",
       );
       setUserName(user.displayName ?? "");
+      setUserEmail(user.email ?? "");
       setBooting(false);
     };
 
@@ -235,6 +180,7 @@ export function AdminDashboard({
         canOpenSection(currentPerms, current) ? current : "home",
       );
       setUserName(user.displayName ?? "");
+      setUserEmail(user.email ?? "");
     });
 
     const refreshId = setInterval(() => {
@@ -448,10 +394,12 @@ export function AdminDashboard({
   const finishPendingLeave = async () => {
     const nextSection = pendingSectionChange;
     const shouldLogout = pendingLogout;
+    const shouldGoToSite = pendingGoToSite;
 
     setShowUnsavedSettingsModal(false);
     setPendingSectionChange(null);
     setPendingLogout(false);
+    setPendingGoToSite(false);
 
     if (nextSection) {
       setActiveSection(nextSection);
@@ -460,12 +408,19 @@ export function AdminDashboard({
 
     if (shouldLogout) {
       await onLogout();
+      return;
+    }
+
+    if (shouldGoToSite) {
+      // Si resta collegati: tornando al pannello si è ancora dentro.
+      router.push("/");
     }
   };
 
   const attemptLeaveSettings = (options: {
     nextSection?: AdminSection;
     logout?: boolean;
+    goToSite?: boolean;
   }) => {
     const hasUnsavedChanges = settingsLeaveGuard?.hasUnsavedChanges() ?? false;
 
@@ -477,12 +432,18 @@ export function AdminDashboard({
 
       if (options.logout) {
         void onLogout();
+        return;
+      }
+
+      if (options.goToSite) {
+        router.push("/");
       }
       return;
     }
 
     setPendingSectionChange(options.nextSection ?? null);
     setPendingLogout(options.logout === true);
+    setPendingGoToSite(options.goToSite === true);
     setShowUnsavedSettingsModal(true);
   };
 
@@ -495,6 +456,10 @@ export function AdminDashboard({
 
     setActiveSection(section);
   };
+
+  // Esci e Vai al sito passano dalla conferma se le Impostazioni non sono salvate.
+  const requestLogout = () => attemptLeaveSettings({ logout: true });
+  const requestGoToSite = () => attemptLeaveSettings({ goToSite: true });
 
   const saveAndLeaveSettings = async () => {
     if (!settingsLeaveGuard) return;
@@ -552,26 +517,54 @@ export function AdminDashboard({
       : 0;
   const firstName = userName.trim().split(/\s+/)[0] ?? "";
   const topbarTitle = sectionTitle(activeSection, firstName);
+  const navItems = visibleNavItems(perms);
+  const permsSummary = permissionsSummary(perms);
 
   return (
     <section className="admin-shell">
+      <AdminSidebar
+        items={navItems}
+        active={activeSection}
+        attentionCount={reservationsAttentionCount}
+        onOpen={openSection}
+        onGoToSite={requestGoToSite}
+        profile={
+          <AdminProfileMenu
+            placement="sidebar"
+            name={userName}
+            email={userEmail}
+            summary={permsSummary}
+            error={logoutError}
+            onLogout={requestLogout}
+          />
+        }
+      />
+      <AdminMobileNav
+        items={navItems}
+        active={activeSection}
+        attentionCount={reservationsAttentionCount}
+        onOpen={openSection}
+        onGoToSite={requestGoToSite}
+        onLogout={requestLogout}
+        title={topbarTitle}
+        name={userName || userEmail}
+        summary={permsSummary}
+        profile={
+          <AdminProfileMenu
+            placement="topbar"
+            name={userName}
+            email={userEmail}
+            summary={permsSummary}
+            error={logoutError}
+            onLogout={requestLogout}
+          />
+        }
+      />
+
       <div className="admin-topbar">
         <h2>{topbarTitle}</h2>
-        {activeSection === "home" ? (
-          <div className="admin-topbar-side">
-            <p>{dashboardDate}</p>
-            <button
-              type="button"
-              className="admin-mini-btn"
-              onClick={() => void onLogout()}
-            >
-              Esci
-            </button>
-          </div>
-        ) : null}
+        {activeSection === "home" ? <p>{dashboardDate}</p> : null}
       </div>
-
-      {logoutError ? <p className="error-text">{logoutError}</p> : null}
 
       {activeSection === "home" ? (
         <div className="admin-home-grid">
@@ -696,105 +689,9 @@ export function AdminDashboard({
       {activeSection === "settings" ? (
         <AdminReservationsPanel
           settingsOnly
-          onLogout={() => attemptLeaveSettings({ logout: true })}
           onSettingsLeaveGuardChange={setSettingsLeaveGuard}
         />
       ) : null}
-
-      <div
-        className="admin-bottom-nav"
-        role="navigation"
-        aria-label="Azioni dashboard"
-      >
-        <button
-          type="button"
-          className={
-            activeSection === "home"
-              ? "admin-bottom-btn active"
-              : "admin-bottom-btn"
-          }
-          onClick={() => openSection("home")}
-          aria-label="Homepage"
-          title="Homepage"
-        >
-          <span className="admin-bottom-symbol" aria-hidden>
-            <AdminNavIcon icon="home" />
-          </span>
-        </button>
-        {canReservations ? (
-        <button
-          type="button"
-          className={
-            activeSection === "reservations"
-              ? "admin-bottom-btn active"
-              : "admin-bottom-btn"
-          }
-          onClick={() => openSection("reservations")}
-          aria-label="Prenotazioni"
-          title="Prenotazioni"
-        >
-          {reservationsAttentionCount > 0 ? (
-            <span className="admin-bottom-badge">
-              {reservationsAttentionCount}
-            </span>
-          ) : null}
-          <span className="admin-bottom-symbol" aria-hidden>
-            <AdminNavIcon icon="reservations" />
-          </span>
-        </button>
-        ) : null}
-        {canMenu ? (
-        <button
-          type="button"
-          className={
-            activeSection === "menu"
-              ? "admin-bottom-btn active"
-              : "admin-bottom-btn"
-          }
-          onClick={() => openSection("menu")}
-          aria-label="Menu"
-          title="Menu"
-        >
-          <span className="admin-bottom-symbol" aria-hidden>
-            <AdminNavIcon icon="menu" />
-          </span>
-        </button>
-        ) : null}
-        {perms.includes("users") ? (
-        <button
-          type="button"
-          className={
-            activeSection === "users"
-              ? "admin-bottom-btn active"
-              : "admin-bottom-btn"
-          }
-          onClick={() => openSection("users")}
-          aria-label="Utenti"
-          title="Utenti"
-        >
-          <span className="admin-bottom-symbol" aria-hidden>
-            <AdminNavIcon icon="users" />
-          </span>
-        </button>
-        ) : null}
-        {perms.includes("settings") ? (
-        <button
-          type="button"
-          className={
-            activeSection === "settings"
-              ? "admin-bottom-btn active"
-              : "admin-bottom-btn"
-          }
-          onClick={() => openSection("settings")}
-          aria-label="Impostazioni"
-          title="Impostazioni"
-        >
-          <span className="admin-bottom-symbol" aria-hidden>
-            <AdminNavIcon icon="settings" />
-          </span>
-        </button>
-        ) : null}
-      </div>
 
       {showUnsavedSettingsModal ? (
         <div className="admin-modal-backdrop" role="dialog" aria-modal="true">
@@ -840,6 +737,7 @@ export function AdminDashboard({
                   setShowUnsavedSettingsModal(false);
                   setPendingSectionChange(null);
                   setPendingLogout(false);
+                  setPendingGoToSite(false);
                 }}
               >
                 Resta nella pagina
