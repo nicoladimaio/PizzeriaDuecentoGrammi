@@ -80,6 +80,8 @@ try {
   check("stessa email: nessun doppione, permessi aggiornati", all.filter(u => u.email === "nuovo@example.com").length === 1 && JSON.stringify(all.find(u => u.email === "nuovo@example.com").perms) === '["reservations"]');
   r = await api(tZio, "/api/admin/users", "POST", { name: "Estraneo", email: "estraneo@example.com", perms: ["menu"] });
   check("account esistente non staff diventa staff", r.status === 200 && r.data.user.perms[0] === "menu");
+  check("account esterno adottato: la vecchia password non funziona più", !(await signIn("estraneo@example.com")));
+  check("account esterno adottato: invito in attesa", r.data.user?.invitePending === true);
   check("permessi vuoti rifiutati", (await api(tZio, "/api/admin/users", "POST", { name: "X", email: "x@example.com", perms: [] })).status === 400);
   check("permesso inventato rifiutato", (await api(tZio, "/api/admin/users", "POST", { name: "X", email: "x@example.com", perms: ["admin"] })).status === 400);
 

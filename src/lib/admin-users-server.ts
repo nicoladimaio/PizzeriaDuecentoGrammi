@@ -12,7 +12,8 @@ export const permsSchema = z.array(z.enum(ADMIN_PERMISSIONS)).min(1).max(4);
 export const nameSchema = z.string().trim().min(1).max(60);
 export const emailSchema = z.string().trim().toLowerCase().max(254).email();
 
-const isStaffRecord = (record: UserRecord) => {
+/** Account creato dalla sezione Utenti (o dallo script del titolare). */
+export const isStaffRecord = (record: UserRecord) => {
   const claims = record.customClaims ?? {};
   return claims.staff === true || Array.isArray(claims.perms);
 };

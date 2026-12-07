@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/admin-auth";
 import {
   badRequest,
   emailSchema,
+  isStaffRecord,
   listStaffUsers,
   nameSchema,
   permsSchema,
@@ -46,8 +47,17 @@ export async function POST(request: Request) {
 
   try {
     const auth = getAdminAuth();
-    // Se l'email ha già un account Firebase si usa quello, senza doppioni.
+    // Se l'email è già un utente dell'area riservata si aggiornano i suoi
+    // permessi, senza doppioni.
     let record = await auth.getUserByEmail(email).catch(() => null);
+
+    // Account registrato da fuori (non creato da questa sezione): potrebbe
+    // averlo aperto chiunque conoscendo l'email, con una password sua. Si
+    // cancella e si ricrea, così entra solo chi riceve l'invito per email.
+    if (record && !isStaffRecord(record)) {
+      await auth.deleteUser(record.uid);
+      record = null;
+    }
 
     if (record) {
       const error = checkUserChange({
