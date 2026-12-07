@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { cert, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
-const loadEnvFile = (file) => {
+export const loadEnvFile = (file) => {
   if (!fs.existsSync(file)) return;
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     const index = line.indexOf("=");

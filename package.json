@@ -13,7 +13,8 @@
     "menu:i18n:export": "node --experimental-strip-types --no-warnings scripts/menu-i18n-export.mjs",
     "menu:i18n:import": "node --experimental-strip-types --no-warnings scripts/menu-i18n-import.mjs",
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
-    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-dg \"node --test tests/rules/rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-dg \"node --test tests/rules/rules.test.mjs\"",
+    "admin:bootstrap": "node scripts/admin-users-bootstrap.mjs"
   },
   "keywords": [
     "nextjs",
