@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/firebase-admin";
 import {
   deleteLegacyStatusCopy,
@@ -18,7 +18,7 @@ export async function DELETE(
   context: { params: Promise<{ code: string }> },
 ) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, "reservations");
     if (!adminCheck.ok) return adminCheck.response;
 
     const { code } = await context.params;
@@ -45,7 +45,7 @@ export async function PATCH(
   context: { params: Promise<{ code: string }> },
 ) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, "reservations");
     if (!adminCheck.ok) return adminCheck.response;
 
     const payload = (await request.json()) as unknown;

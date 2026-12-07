@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/firebase-admin";
 import {
   RESERVATIONS,
@@ -15,7 +15,7 @@ const RESERVATIONS_PER_BATCH = 200;
 
 export async function POST(request: Request) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, "reservations");
     if (!adminCheck.ok) return adminCheck.response;
 
     const db = getAdminDb();

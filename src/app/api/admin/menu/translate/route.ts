@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/firebase-admin";
 import {
   CONTENT_LOCALES,
@@ -31,7 +31,7 @@ const requestSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const adminCheck = await requireAdmin(request);
+  const adminCheck = await requirePermission(request, "menu");
   if (!adminCheck.ok) return adminCheck.response;
 
   if (!isMenuTranslatorConfigured()) {

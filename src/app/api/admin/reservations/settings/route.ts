@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { SETTINGS_CACHE_TAG } from "@/lib/restaurant-info";
 
@@ -52,7 +52,10 @@ const defaultSettings = () => ({
 
 export async function GET(request: Request) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, [
+      "reservations",
+      "settings",
+    ]);
     if (!adminCheck.ok) return adminCheck.response;
 
     const db = getAdminDb();
@@ -82,7 +85,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, "settings");
     if (!adminCheck.ok) return adminCheck.response;
 
     const payload = (await request.json()) as unknown;

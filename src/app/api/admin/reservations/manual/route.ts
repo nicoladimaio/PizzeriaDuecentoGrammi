@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { RESERVATIONS, writeLegacyStatusCopy } from "@/lib/reservation-store";
 import { buildReservationCode } from "@/lib/reservation-code";
@@ -13,9 +13,9 @@ import {
 } from "@/lib/reservation-availability";
 
 const manualReservationSchema = z.object({
-  customerName: z.string().min(2),
-  phone: z.string().trim().optional().or(z.literal("")),
-  email: z.string().trim().email().optional().or(z.literal("")),
+  customerName: z.string().trim().min(2).max(80),
+  phone: z.string().trim().max(30).optional().or(z.literal("")),
+  email: z.string().trim().max(254).email().optional().or(z.literal("")),
   date: z.string().regex(DATE_KEY_REGEX),
   time: z.string().regex(TIME_REGEX),
   guests: z.number().int().min(1).max(20),
@@ -24,7 +24,7 @@ const manualReservationSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, "reservations");
     if (!adminCheck.ok) return adminCheck.response;
 
     const payload = (await request.json()) as unknown;

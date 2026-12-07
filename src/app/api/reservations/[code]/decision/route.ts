@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/admin-auth";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { DATE_KEY_REGEX, TIME_REGEX } from "@/lib/reservation-availability";
 import { sendCustomerDecisionEmail } from "@/lib/email";
 import { toAppLocale } from "@/lib/reservation-i18n";
 import {
@@ -28,8 +29,8 @@ const decisionSchema = z
   .object({
     action: z.enum(["confirmed", "rejected", "proposed"]),
     ownerResponse: z.string().max(300).optional(),
-    proposedDate: z.string().optional(),
-    proposedTime: z.string().optional(),
+    proposedDate: z.string().regex(DATE_KEY_REGEX).optional().or(z.literal("")),
+    proposedTime: z.string().regex(TIME_REGEX).optional().or(z.literal("")),
   })
   .superRefine((value, ctx) => {
     if (value.action === "proposed") {
@@ -55,7 +56,7 @@ export async function POST(
   context: { params: Promise<{ code: string }> },
 ) {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requirePermission(request, "reservations");
     if (!adminCheck.ok) return adminCheck.response;
 
     const { code } = await context.params;
