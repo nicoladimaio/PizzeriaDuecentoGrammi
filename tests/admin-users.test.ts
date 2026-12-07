@@ -82,6 +82,41 @@ test("non ci si toglie da soli il permesso Utenti", () => {
   );
 });
 
+test("non ci si cambiano da soli i permessi, neanche tenendo Utenti", () => {
+  const users = [staff("zio", ALL), staff("socio", ALL)];
+  assert.match(
+    checkUserChange({
+      actorUid: "zio",
+      targetUid: "zio",
+      users,
+      change: { perms: ["menu", "users"] },
+    }) ?? "",
+    /tuoi permessi/i,
+  );
+  assert.notEqual(
+    checkUserChange({
+      actorUid: "zio",
+      targetUid: "zio",
+      users: [staff("zio", ["menu", "users"]), staff("socio", ALL)],
+      change: { perms: ALL },
+    }),
+    null,
+  );
+});
+
+test("salvare se stessi con gli stessi permessi (es. solo il nome) è consentito", () => {
+  const users = [staff("zio", ALL)];
+  assert.equal(
+    checkUserChange({
+      actorUid: "zio",
+      targetUid: "zio",
+      users,
+      change: { perms: ["users", "menu", "settings", "reservations"] },
+    }),
+    null,
+  );
+});
+
 test("non si disattiva né si elimina l'ultimo utente con Utenti", () => {
   const users = [staff("zio", ["menu"]), staff("socio", ALL)];
   assert.notEqual(

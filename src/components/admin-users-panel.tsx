@@ -118,9 +118,19 @@ export function AdminUsersPanel() {
       if (draft.uid) {
         await callApi(`/api/admin/users/${draft.uid}`, {
           method: "PATCH",
-          body: JSON.stringify({ name: draft.name, perms: draft.perms }),
+          // I propri permessi non si cambiano (lo blocca anche il server):
+          // mandarli farebbe solo uscire e rientrare per un cambio di nome.
+          body: JSON.stringify(
+            draft.uid === currentUid
+              ? { name: draft.name }
+              : { name: draft.name, perms: draft.perms },
+          ),
         });
-        setNotice("Modifiche salvate. L'utente dovrà rientrare per vederle.");
+        setNotice(
+          draft.uid === currentUid
+            ? "Modifiche salvate."
+            : "Modifiche salvate. L'utente dovrà rientrare per vederle.",
+        );
       } else {
         const data = await callApi<{ inviteSent: boolean }>("/api/admin/users", {
           method: "POST",
@@ -319,8 +329,17 @@ export function AdminUsersPanel() {
                 />
               </label>
 
-              <fieldset className="admin-user-perm-options">
+              <fieldset
+                className="admin-user-perm-options"
+                disabled={Boolean(draft.uid) && draft.uid === currentUid}
+              >
                 <legend>Cosa può fare</legend>
+                {draft.uid && draft.uid === currentUid ? (
+                  <p className="admin-settings-head-note">
+                    I tuoi permessi può cambiarli solo un altro utente con il
+                    permesso Utenti.
+                  </p>
+                ) : null}
                 {ADMIN_PERMISSIONS.map((permission) => (
                   <label key={permission} className="admin-user-perm-option">
                     <input

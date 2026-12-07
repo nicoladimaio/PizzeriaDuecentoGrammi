@@ -65,6 +65,8 @@ try {
 
   r = await api(tZio, `/api/admin/users/${zio.uid}`, "PATCH", { perms: ["menu"] });
   check("zio non si toglie Utenti", r.status === 409, r.data.error);
+  r = await api(tZio, `/api/admin/users/${zio.uid}`, "PATCH", { perms: ["menu", "users"] });
+  check("zio non si toglie altri permessi tenendo Utenti", r.status === 409, r.data.error);
   r = await api(tZio, `/api/admin/users/${zio.uid}`, "PATCH", { disabled: true });
   check("zio non si disattiva", r.status === 409, r.data.error);
   r = await api(tZio, `/api/admin/users/${zio.uid}`, "DELETE");

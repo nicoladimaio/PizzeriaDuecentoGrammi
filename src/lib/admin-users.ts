@@ -40,11 +40,20 @@ export const checkUserChange = ({
 
   if (self && change.delete) return "Non puoi eliminare il tuo account.";
   if (self && change.disabled) return "Non puoi disattivare il tuo account.";
-  if (self && change.perms && !change.perms.includes("users")) {
-    return "Non puoi toglierti il permesso Utenti.";
+  const target = users.find((user) => user.uid === targetUid);
+
+  // I propri permessi li cambia solo un altro utente con il permesso Utenti:
+  // così nessuno si toglie (o si aggiunge) qualcosa per sbaglio.
+  if (self && change.perms) {
+    const current = new Set(target?.perms ?? []);
+    const same =
+      change.perms.length === current.size &&
+      change.perms.every((perm) => current.has(perm));
+    if (!same) {
+      return "Non puoi cambiare i tuoi permessi: chiedi a un altro utente con il permesso Utenti.";
+    }
   }
 
-  const target = users.find((user) => user.uid === targetUid);
   if (!target || !isActiveManager(target)) return null;
 
   const after = change.delete
