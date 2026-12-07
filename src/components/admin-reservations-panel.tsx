@@ -58,6 +58,8 @@ import { ConfirmedCalendarModal } from "@/components/admin-reservations/confirme
 import { SettingsCalendarPickerModal } from "@/components/admin-reservations/settings-calendar-picker-modal";
 import { AdminPageHead } from "@/components/admin-page-head";
 import { sendReservationDecision } from "@/lib/admin-reservation-decision";
+import { AdminSegmented } from "@/components/admin-segmented";
+import { AdminUiIcon } from "@/components/admin-ui-icon";
 
 export function AdminReservationsPanel({
   highlightedCode,
@@ -112,7 +114,6 @@ export function AdminReservationsPanel({
   const [copyTargetWeekdays, setCopyTargetWeekdays] = useState<number[]>([]);
   const settingsTabsRef = useRef<HTMLDivElement | null>(null);
   const availabilityWeekdayStripRef = useRef<HTMLDivElement | null>(null);
-  const confirmedDayStripRef = useRef<HTMLDivElement | null>(null);
   const [reservationsView, setReservationsView] = useState<
     "open" | "confirmed"
   >(initialView ?? "confirmed");
@@ -247,8 +248,11 @@ export function AdminReservationsPanel({
   // Gli stati che dipendono da altri si sistemano durante il render (quando
   // la dipendenza cambia) invece che in un effetto: niente render doppio.
 
-  // Prenotazione arrivata dal link dell'email: aperta subito.
-  if (!selectedCode && highlightedCode) {
+  // Prenotazione arrivata dal link dell'email (o dal ⋯ della home): aperta
+  // subito, una volta sola, così la finestra si può chiudere.
+  const [openedHighlight, setOpenedHighlight] = useState<string | null>(null);
+  if (highlightedCode && openedHighlight !== highlightedCode) {
+    setOpenedHighlight(highlightedCode);
     setSelectedCode(highlightedCode);
   }
 
@@ -263,7 +267,7 @@ export function AdminReservationsPanel({
         (row) =>
           row.date >= todayKey() &&
           (row.status === "pending" || row.status === "proposed"),
-      ),
+      ).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)),
     [orderedRows],
   );
 
@@ -1159,26 +1163,6 @@ export function AdminReservationsPanel({
   }, [selectedAvailabilityWeekday, settingsTab]);
 
   useEffect(() => {
-    const container = confirmedDayStripRef.current;
-    if (!container) return;
-
-    const activeDay = container.querySelector<HTMLButtonElement>(
-      ".admin-confirmed-day-pill.active",
-    );
-    if (!activeDay) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      activeDay.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [confirmedSelectedDate]);
-
-  useEffect(() => {
     if (!hasUnsavedSettingsChanges) {
       return;
     }
@@ -1356,60 +1340,93 @@ export function AdminReservationsPanel({
     setShowManualReservationModal(true);
   };
 
+  const confirmedDaySubtitle = [
+    parseDateKey(confirmedSelectedDate || todayKey()).toLocaleDateString("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }),
+    `${confirmedSelectedSummary.guestsCount} coperti`,
+    confirmedSelectedSummary.reservationsCount === 1
+      ? "1 tavolo"
+      : `${confirmedSelectedSummary.reservationsCount} tavoli`,
+    ...(isConfirmedSelectedHistoricDay ? ["storico"] : []),
+  ].join(" · ");
+
   if (!settingsOnly && (loading || settingsLoading)) {
     return <p className="section-subtitle">Caricamento prenotazioni...</p>;
   }
 
   return (
     <article className="admin-reservations-layout">
-      <AdminPageHead
-        title={settingsOnly ? "Impostazioni" : "Prenotazioni"}
-        subtitle={
-          settingsOnly
-            ? "Apertura, chiusura e intervallo standard servono a creare da soli gli orari prenotabili."
-            : undefined
-        }
-      />
+      {settingsOnly ? (
+        <AdminPageHead
+          title="Impostazioni"
+          subtitle="Apertura, chiusura e intervallo standard servono a creare da soli gli orari prenotabili."
+        />
+      ) : (
+        <AdminPageHead
+          title="Prenotazioni"
+          subtitle={
+            reservationsView === "open"
+              ? "Accetta con un tocco; Rifiuta e Proponi un altro orario stanno in ⋯."
+              : confirmedDaySubtitle
+          }
+          actions={
+            <>
+              <AdminSegmented
+                label="Prenotazioni"
+                value={reservationsView}
+                options={[
+                  {
+                    value: "open",
+                    label: "Da gestire",
+                    count: openRows.length > 0 ? openRows.length : undefined,
+                  },
+                  { value: "confirmed", label: "Confermate" },
+                ]}
+                onChange={setReservationsView}
+              />
+              <button
+                type="button"
+                className="btn-primary admin-btn-sm admin-hide-phone"
+                onClick={handleOpenManualReservationModal}
+              >
+                <AdminUiIcon name="plus" />
+                Nuova
+              </button>
+            </>
+          }
+        />
+      )}
       {!settingsOnly ? (
-        <section className="card-block admin-reservations-card">
+        <section className="admin-reservations-card">
           {error ? <p className="error-text">{error}</p> : null}
-
-          <div className="admin-reservation-tabs">
-            <button
-              type="button"
-              className={
-                reservationsView === "open"
-                  ? "admin-reservation-tab active"
-                  : "admin-reservation-tab"
-              }
-              onClick={() => setReservationsView("open")}
-            >
-              DA GESTIRE
-              {openRows.length > 0 ? (
-                <span className="admin-reservation-tab-badge">
-                  {openRows.length}
-                </span>
-              ) : null}
-            </button>
-            <button
-              type="button"
-              className={
-                reservationsView === "confirmed"
-                  ? "admin-reservation-tab active"
-                  : "admin-reservation-tab"
-              }
-              onClick={() => setReservationsView("confirmed")}
-            >
-              CONFERMATE
-            </button>
-          </div>
 
           {reservationsView === "open" ? (
             <OpenReservationsGroup
               highlightedCode={highlightedCode}
               openRows={openRows}
-              setSelectedCode={setSelectedCode}
-              statusLabel={statusLabel}
+              pendingCode={pendingCode}
+              onAccept={(row) => void runDecision(row, "confirmed")}
+              onDetails={(row) => setSelectedCode(row.code)}
+              onReject={(row) => {
+                setSelectedCode(row.code);
+                openDecisionDialog("rejected", row);
+              }}
+              onPropose={(row) => {
+                setSelectedCode(row.code);
+                openDecisionDialog("proposed", row);
+              }}
+              onDelete={(row) => {
+                if (
+                  window.confirm(
+                    `Eliminare la prenotazione di ${row.customerName}? Non si può annullare.`,
+                  )
+                ) {
+                  void deleteReservation(row.code);
+                }
+              }}
             />
           ) : null}
 
@@ -1417,14 +1434,11 @@ export function AdminReservationsPanel({
             <ConfirmedReservationsGroup
               arrivedPendingCode={arrivedPendingCode}
               confirmedCalendarOpen={confirmedCalendarOpen}
-              confirmedDayStripRef={confirmedDayStripRef}
               confirmedNavigationDays={confirmedNavigationDays}
               confirmedRowsByTime={confirmedRowsByTime}
               confirmedSelectedDate={confirmedSelectedDate}
               confirmedSelectedIndex={confirmedSelectedIndex}
-              confirmedSelectedSummary={confirmedSelectedSummary}
               highlightedCurrentTimeSlot={highlightedCurrentTimeSlot}
-              isConfirmedSelectedHistoricDay={isConfirmedSelectedHistoricDay}
               isConfirmedSelectedPastDay={isConfirmedSelectedPastDay}
               openConfirmedCalendarPicker={openConfirmedCalendarPicker}
               setConfirmedSelectedDate={setConfirmedSelectedDate}
