@@ -33,6 +33,12 @@ const navLabels: Record<AppLocale, { home: string; menu: string; book: string; n
     book: "Tisch reservieren",
     nav: "Hauptnavigation",
   },
+  fr: {
+    home: "Accueil",
+    menu: "Menu",
+    book: "Réserver une table",
+    nav: "Navigation principale",
+  },
 };
 
 

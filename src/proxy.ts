@@ -10,9 +10,9 @@ export const config = {
     "/menu",
     "/prenotazioni",
     "/prenotazioni/:path*",
-    "/(it|en|es|de)",
-    "/(it|en|es|de)/menu",
-    "/(it|en|es|de)/prenotazioni",
-    "/(it|en|es|de)/prenotazioni/:path*",
+    "/(it|en|es|de|fr)",
+    "/(it|en|es|de|fr)/menu",
+    "/(it|en|es|de|fr)/prenotazioni",
+    "/(it|en|es|de|fr)/prenotazioni/:path*",
   ],
 };

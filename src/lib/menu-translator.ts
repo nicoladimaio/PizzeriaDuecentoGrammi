@@ -7,6 +7,7 @@ const TARGET_LANGUAGE_NAMES: Record<string, string> = {
   en: "British English",
   es: "Spanish (Spain)",
   de: "German",
+  fr: "French (France)",
 };
 
 const SYSTEM_PROMPT = `You translate the menu of "Duecento Grammi", a Neapolitan gourmet pizzeria in Marcianise (Caserta, Italy), from Italian for foreign guests reading the menu on their phone.

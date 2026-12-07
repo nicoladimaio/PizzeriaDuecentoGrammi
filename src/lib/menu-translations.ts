@@ -10,7 +10,7 @@
 //   menu pubblico mostra l'italiano finche non viene ritradotta, per non
 //   rischiare ingredienti sbagliati nella traduzione.
 
-export const CONTENT_LOCALES = ["en", "es", "de"] as const;
+export const CONTENT_LOCALES = ["en", "es", "de", "fr"] as const;
 export type ContentLocale = (typeof CONTENT_LOCALES)[number];
 
 export type TranslationStatus = "auto" | "reviewed";

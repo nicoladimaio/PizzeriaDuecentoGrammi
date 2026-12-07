@@ -12,10 +12,11 @@ const LANGUAGES: Record<AppLocale, { name: string; flag: string }> = {
   en: { name: "English", flag: "/assets/flags/gb.svg" },
   es: { name: "Español", flag: "/assets/flags/es.svg" },
   de: { name: "Deutsch", flag: "/assets/flags/de.svg" },
+  fr: { name: "Français", flag: "/assets/flags/fr.svg" },
 };
 
 type LanguageSwitcherProps = {
-  /** "menu": icona a globo con tendina (barra del menu); "inline": sigle IT · EN · ES · DE. */
+  /** "menu": icona a globo con tendina (barra del menu); "inline": sigle IT · EN · ES · DE · FR. */
   variant: "menu" | "inline";
 };
 

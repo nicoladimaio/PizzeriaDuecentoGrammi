@@ -4,12 +4,13 @@ import { isNoOutsideCakesDay } from "@/lib/reservation-policies";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
+import fr from "../../messages/fr.json";
 import it from "../../messages/it.json";
 
 // Testi delle email e delle pagine di risposta per il cliente, nella lingua in
 // cui ha prenotato (campo `locale` della prenotazione, "it" se manca).
 
-const MESSAGES: Record<AppLocale, typeof it> = { it, en, es, de };
+const MESSAGES: Record<AppLocale, typeof it> = { it, en, es, de, fr };
 
 export const PIZZERIA_PHONE = "0823 833221";
 
@@ -31,6 +32,7 @@ const INTL_LOCALES: Record<AppLocale, string> = {
   en: "en-GB",
   es: "es-ES",
   de: "de-DE",
+  fr: "fr-FR",
 };
 
 /** "2026-10-03" → "sabato 3 ottobre 2026" (nella lingua indicata). */

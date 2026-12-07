@@ -30,6 +30,7 @@ const OG_LOCALES: Record<string, string> = {
   en: "en_GB",
   es: "es_ES",
   de: "de_DE",
+  fr: "fr_FR",
 };
 
 const localizedUrl = (path: string, locale: string) =>

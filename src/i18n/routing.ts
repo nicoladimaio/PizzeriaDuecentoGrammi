@@ -4,7 +4,7 @@ import { defineRouting } from "next-intl/routing";
 // hanno il prefisso (/en/menu). Niente rilevamento automatico dalla lingua del
 // browser: si cambia solo col selettore, cosi i link e i QR restano prevedibili.
 export const routing = defineRouting({
-  locales: ["it", "en", "es", "de"],
+  locales: ["it", "en", "es", "de", "fr"],
   defaultLocale: "it",
   localePrefix: "as-needed",
   localeDetection: false,

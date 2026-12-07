@@ -1,0 +1,241 @@
+{
+  "Metadata": {
+    "menuTitle": "Menu | Duecento Grammi Pizzeria Gourmet Marcianise (Caserta)",
+    "menuDescription": "Découvrez le menu complet de Duecento Grammi à Marcianise. Pizzas classiques et gourmet, fritures artisanales, desserts et boissons.",
+    "bookingTitle": "Réserver une table | Duecento Grammi Marcianise",
+    "bookingDescription": "Réservez votre table en ligne chez Duecento Grammi à Marcianise. Recevez la confirmation de votre réservation directement par e-mail.",
+    "confirmedTitle": "Réservation confirmée | Duecento Grammi"
+  },
+  "Menu": {
+    "menu": "Menu",
+    "searchPlaceholder": "Rechercher dans le menu...",
+    "searchAria": "Rechercher des plats",
+    "openSearch": "Ouvrir la recherche",
+    "openFilters": "Ouvrir le panneau des filtres",
+    "sectionAria": "Section du menu",
+    "filtersTitle": "Exclure des allergènes",
+    "reset": "Réinitialiser",
+    "empty": "Aucun produit ne correspond aux filtres actuels.",
+    "categoriesAria": "Catégories du menu",
+    "special": "Spécialité du mois",
+    "hot": "La plus demandée",
+    "recent": "Nouveauté",
+    "detailAria": "Détail du produit",
+    "closeAria": "Fermer le détail",
+    "ingredients": "Ingrédients",
+    "allergensAria": "Allergènes du plat",
+    "cardInfoAria": "Piquant et allergènes du plat",
+    "unavailable": "Le menu n'est pas disponible pour le moment. Réessayez dans quelques minutes."
+  },
+  "Spice": {
+    "aria": "Piquant : {label}",
+    "none": "Non piquant",
+    "mild": "Légèrement piquant",
+    "medium": "Piquant",
+    "hot": "Très piquant"
+  },
+  "Allergens": {
+    "contains": {
+      "gluten": "Contient du gluten",
+      "milk": "Contient du lait et des produits laitiers",
+      "eggs": "Contient des œufs",
+      "fish": "Contient du poisson",
+      "tree-nuts": "Contient des fruits à coque",
+      "peanuts": "Contient des arachides",
+      "soy": "Contient du soja",
+      "crustaceans": "Contient des crustacés",
+      "celery": "Contient du céleri",
+      "mustard": "Contient de la moutarde",
+      "sesame": "Contient du sésame",
+      "sulphites": "Contient des sulfites",
+      "lupins": "Contient du lupin",
+      "molluscs": "Contient des mollusques",
+      "generic": "Contient des allergènes"
+    },
+    "names": {
+      "gluten": "Gluten",
+      "milk": "Lait",
+      "eggs": "Œufs",
+      "fish": "Poisson",
+      "tree-nuts": "Fruits à coque",
+      "peanuts": "Arachides",
+      "soy": "Soja",
+      "crustaceans": "Crustacés",
+      "celery": "Céleri",
+      "mustard": "Moutarde",
+      "sesame": "Sésame",
+      "sulphites": "Sulfites",
+      "lupins": "Lupin",
+      "molluscs": "Mollusques"
+    }
+  },
+  "LanguageSwitcher": {
+    "label": "Langue"
+  },
+  "Booking": {
+    "title": "Réserver une table",
+    "subtitle": "En 3 étapes rapides.",
+    "stepAria": "Étape {step} sur 3",
+    "loadingCalendar": "Chargement du calendrier...",
+    "openingDetails": "Dernière étape : vos coordonnées...",
+    "refreshingTimes": "Mise à jour des horaires disponibles...",
+    "loading": "Chargement...",
+    "loaderAlt": "Chargement de la réservation",
+    "redirecting": "Envoi de la demande en cours...",
+    "guestsQuestion": "Combien de personnes êtes-vous ?",
+    "guestsAria": "Nombre de personnes",
+    "other": "Autre",
+    "customGuestsLabel": "Nombre de personnes (1-20)",
+    "customGuestsInvalid": "Saisissez un nombre entre 1 et 20.",
+    "customGuestsTooMany": "Vous ne pouvez pas saisir plus de 20 personnes dans ce champ.",
+    "next": "Suivant",
+    "back": "Retour",
+    "chooseDateTime": "Choisissez le jour et l'heure",
+    "monthsAria": "Mois disponibles",
+    "calendarAria": "Calendrier des réservations",
+    "weekdays": "Lun,Mar,Mer,Jeu,Ven,Sam,Dim",
+    "goToTimes": "Voir les horaires",
+    "timesFor": "Horaires disponibles le {date}",
+    "timesAria": "Horaires disponibles",
+    "noTimes": "Aucun horaire disponible pour le jour sélectionné.",
+    "changeDay": "Changer de jour",
+    "selectDayFirst": "Sélectionnez d'abord un jour dans le calendrier.",
+    "yourDetails": "Saisissez vos coordonnées",
+    "requiredNote": "Les champs marqués d'un * sont obligatoires.",
+    "name": "Nom et prénom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "notes": "Remarques (facultatif)",
+    "legalAccept": "J'ai lu et j'accepte la <privacy>Politique de confidentialité</privacy> et les <terms>Conditions de réservation</terms>.",
+    "legalNote": "Nous utiliserons vos données uniquement pour gérer la réservation. Versions des documents : confidentialité {privacyVersion}, conditions {termsVersion}.",
+    "legalDocsItalianOnly": "La Politique de confidentialité et les Conditions de réservation sont disponibles uniquement en italien.",
+    "sending": "Envoi en cours...",
+    "summary": "Récapitulatif",
+    "summaryTitle": "Récapitulatif de la réservation",
+    "summaryGuests": "Personnes",
+    "summaryDay": "Jour",
+    "summaryTime": "Heure",
+    "summaryCustomer": "Client",
+    "summaryPhone": "Téléphone",
+    "summaryEmail": "E-mail",
+    "summaryDocs": "Documents acceptés",
+    "summaryDocsValue": "confidentialité et conditions de réservation",
+    "waitNotice": "L'heure indiquée est celle de la réservation de la table. Les soirs d'affluence, surtout le week-end, il peut y avoir une attente d'environ 20 minutes avant d'être installés. Merci de votre patience !",
+    "saturdayCakeNotice": "Nous informons notre aimable clientèle que le samedi soir il n'est pas permis d'apporter des gâteaux.",
+    "confirmAndSend": "Confirmer et envoyer",
+    "errors": {
+      "name": "Saisissez votre nom et prénom.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "date": "Sélectionnez une date.",
+      "time": "Sélectionnez un horaire.",
+      "legal": "Vous devez accepter la Politique de confidentialité et les Conditions de réservation.",
+      "checkFields": "Vérifiez les champs et réessayez.",
+      "availability": "Impossible de charger les disponibilités.",
+      "completeAll": "Remplissez tous les champs avant d'envoyer.",
+      "completeRequired": "Remplissez tous les champs obligatoires.",
+      "captcha": "Confirmez que vous n'êtes pas un robot.",
+      "send": "Erreur lors de l'envoi. Réessayez dans un instant.",
+      "notConfirmed": "Envoi non confirmé par le serveur. En cas de doute, réessayez dans un instant ou contactez la pizzeria.",
+      "invalidResponse": "Le serveur a renvoyé une réponse non valide.",
+      "slotUnavailable": "L'horaire choisi vient d'être pris. Choisissez un autre horaire."
+    },
+    "legalLinksAria": "Informations légales",
+    "privacy": "Confidentialité",
+    "terms": "Conditions de réservation"
+  },
+  "BookingConfirmed": {
+    "kicker": "Merci",
+    "title": "Demande de réservation envoyée !",
+    "text": "Nous avons enregistré votre demande. Vous allez recevoir tout de suite un e-mail avec les détails de la réservation, puis notre réponse dès que possible. Pensez à vérifier vos spams !",
+    "home": "RETOUR À L'ACCUEIL",
+    "newBooking": "NOUVELLE RÉSERVATION",
+    "legal": "Informations légales : <privacy>Confidentialité</privacy> et <terms>Conditions de réservation</terms>."
+  },
+  "Reservation": {
+    "dateAtTime": "{date} à {time}",
+    "contact": "Pour toute question, vous pouvez nous appeler au {phone}.",
+    "waitNotice": "L'heure indiquée est celle de la réservation de la table. Les soirs d'affluence, surtout le week-end, il peut y avoir une attente d'environ 20 minutes avant d'être installés. Merci de votre patience !",
+    "saturdayCakeNotice": "Nous informons notre aimable clientèle que le samedi soir il n'est pas permis d'apporter des gâteaux.",
+    "email": {
+      "greeting": "Bonjour {name},",
+      "whenLabel": "Date et heure",
+      "requestedLabel": "Date et heure demandées",
+      "proposedLabel": "Horaire proposé",
+      "guestsLabel": "Personnes",
+      "notesLabel": "Remarques",
+      "ownerNoteLabel": "Message de la pizzeria",
+      "cancelIntro": "Vous ne pouvez plus venir ? Prévenez-nous en annulant la réservation, nous libérerons ainsi la table.",
+      "cancelButton": "Annuler la réservation",
+      "recap": {
+        "subject": "Demande de réservation reçue - Duecento Grammi",
+        "title": "Demande reçue",
+        "intro": "nous avons bien reçu votre demande de réservation. Nous vous écrirons dès que notre équipe l'aura traitée."
+      },
+      "confirmed": {
+        "subject": "Réservation confirmée - Duecento Grammi",
+        "title": "Réservation confirmée",
+        "intro": "merci d'avoir choisi Duecento Grammi : votre réservation est confirmée. Nous vous attendons !"
+      },
+      "rejected": {
+        "subject": "Réservation non confirmée - Duecento Grammi",
+        "title": "Réservation non confirmée",
+        "intro": "merci pour votre demande. Malheureusement, nous ne pouvons pas la confirmer pour l'horaire indiqué. Vous pouvez faire une nouvelle demande sur notre site."
+      },
+      "cancelled": {
+        "subject": "Réservation annulée - Duecento Grammi",
+        "title": "Réservation annulée",
+        "intro": "nous avons malheureusement dû annuler votre réservation. Nous vous prions de nous excuser pour la gêne occasionnée."
+      },
+      "proposed": {
+        "subject": "Nouvelle proposition d'horaire - Duecento Grammi",
+        "title": "Nouvelle proposition d'horaire",
+        "intro": "nous n'avons pas de place à l'horaire demandé, mais nous pouvons vous proposer une alternative. Si elle vous convient, confirmez-la avec le bouton ci-dessous.",
+        "acceptButton": "J'accepte le nouvel horaire",
+        "rejectButton": "Je refuse la proposition"
+      },
+      "reminder": {
+        "subject": "Nous vous attendons aujourd'hui - Duecento Grammi",
+        "title": "Nous vous attendons aujourd'hui",
+        "intro": "nous vous rappelons votre réservation d'aujourd'hui chez Duecento Grammi."
+      },
+      "review": {
+        "subject": "Comment ça s'est passé ? - Duecento Grammi",
+        "title": "Merci de votre visite",
+        "intro": "merci d'avoir dîné hier chez Duecento Grammi ! Si vous avez apprécié, un avis sur Google nous aiderait beaucoup : cela ne prend que quelques secondes.",
+        "button": "Laisser un avis",
+        "footnote": "Vous recevez cet e-mail une seule fois parce que vous avez réservé chez nous. Nous ne vous écrirons pas pour autre chose."
+      }
+    },
+    "page": {
+      "invalidLinkTitle": "Lien expiré ou non valide",
+      "invalidLinkText": "Le lien utilisé n'est pas valide ou a expiré.",
+      "notFoundTitle": "Réservation introuvable",
+      "notFoundText": "Nous n'avons pas trouvé la réservation liée à ce lien.",
+      "errorTitle": "Erreur",
+      "errorText": "Impossible de traiter la demande. Réessayez dans un instant.",
+      "proposal": {
+        "alreadyAnsweredTitle": "Réponse déjà enregistrée",
+        "alreadyAnsweredText": "Nous avons déjà enregistré une réponse à cette proposition.",
+        "acceptQuestion": "Confirmez-vous le nouvel horaire ?",
+        "rejectQuestion": "Refusez-vous le nouvel horaire ?",
+        "requested": "Vous aviez demandé : {when}.",
+        "proposed": "La pizzeria vous propose :",
+        "acceptButton": "Oui, je confirme le nouvel horaire",
+        "rejectButton": "Je refuse la proposition",
+        "acceptedTitle": "Réservation confirmée",
+        "acceptedText": "Merci ! Nous vous attendons {when}.",
+        "rejectedTitle": "Proposition refusée",
+        "rejectedText": "Vous avez refusé le nouvel horaire : la réservation n'est pas confirmée. Si vous le souhaitez, vous pouvez faire une nouvelle demande sur notre site."
+      },
+      "cancel": {
+        "question": "Voulez-vous annuler la réservation ?",
+        "details": "Réservation pour {guests, plural, one {# personne} other {# personnes}} :",
+        "button": "Oui, annuler la réservation",
+        "doneTitle": "Réservation annulée",
+        "doneText": "Nous avons annulé votre réservation. Merci de nous avoir prévenus !",
+        "notPossibleTitle": "Annulation impossible",
+        "notPossibleText": "Cette réservation est déjà annulée, n'a pas été confirmée ou est déjà passée."
+      }
+    }
+  }
+}

@@ -40,6 +40,7 @@ const LOCALE_LABELS: Record<ContentLocale, string> = {
   en: "Inglese",
   es: "Spagnolo",
   de: "Tedesco",
+  fr: "Francese",
 };
 
 const STATE_LABELS: Record<TranslationState, string> = {

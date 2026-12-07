@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
+import { routing } from "@/i18n/routing";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { buildReservationCode } from "@/lib/reservation-code";
 import {
@@ -50,7 +51,7 @@ const createReservationSchema = z.object({
   privacyPolicyVersion: z.enum(ACCEPTED_PRIVACY_POLICY_VERSIONS),
   bookingTermsVersion: z.enum(ACCEPTED_BOOKING_TERMS_VERSIONS),
   // Lingua del sito al momento della prenotazione (per future email tradotte).
-  locale: z.enum(["it", "en", "es", "de"]).optional(),
+  locale: z.enum(routing.locales).optional(),
   turnstileToken: z.string().max(2048).optional(),
   // Campo trappola: invisibile per le persone, i bot lo compilano.
   website: z.string().optional(),
