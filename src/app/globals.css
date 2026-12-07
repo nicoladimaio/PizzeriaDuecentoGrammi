@@ -8312,6 +8312,104 @@ ul.admin-list.admin-list-card {
   background: var(--bg);
 }
 
+/* --- Prenotazioni e Impostazioni: colonna stretta, sul computer non si disperde --- */
+
+.admin-reservations-layout {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.admin-set-summary {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(31, 42, 49, 0.1);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.admin-set-summary strong {
+  font-size: 1rem;
+}
+
+.admin-set-summary span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.admin-set-compact .admin-days {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  padding: 0;
+}
+
+.admin-set-compact .admin-day {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  font-size: 0.8rem;
+}
+
+.admin-set-compact > li {
+  min-height: 50px;
+  padding-block: 0.35rem;
+}
+
+.admin-set-groups .admin-set-compact .admin-set-select {
+  min-height: 34px;
+  height: 34px;
+  padding-block: 0;
+  margin: 0;
+}
+
+.admin-set-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+
+.admin-set-groups .admin-set-range .admin-set-select {
+  max-width: none;
+}
+
+@media (max-width: 400px) {
+  .admin-set-compact .admin-day {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+/* --- Menu: Piatti | Ingredienti fermi sotto il titolo --- */
+
+html:has(.admin-page-main) {
+  scrollbar-gutter: stable;
+}
+
+.admin-menu-switch,
+.admin-menu-back {
+  margin: -0.35rem 0 0.9rem;
+}
+
+.admin-menu-back {
+  display: inline-block;
+}
+
+@media (max-width: 767px) {
+  .admin-page-head-actions:has(.admin-menu-new-btn) {
+    justify-content: flex-end;
+  }
+
+  .admin-menu-switch .admin-segmented {
+    display: flex;
+  }
+
+  .admin-menu-switch .admin-segmented button {
+    flex: 1;
+  }
+}
+
 /* --- Ingredienti in elenco --- */
 
 .admin-ingredient-allergens {

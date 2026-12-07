@@ -1501,53 +1501,70 @@ export function AdminMenuPanel() {
         title="Menu"
         subtitle={menuSubtitle}
         actions={
-          <>
-            <AdminSegmented
-              label="Sezione del menu"
-              value={menuSubview}
-              options={[
-                { value: "dishes", label: "Piatti" },
-                { value: "ingredients", label: "Ingredienti" },
-                { value: "translations", label: "Traduzioni" },
-              ]}
-              onChange={setMenuSubview}
-            />
-            {menuSubview === "dishes" ? (
-              <>
-                <AdminRowMenu
-                  label="Altre azioni del menu"
-                  items={[
-                    { label: "Nuovo piatto", onSelect: openNewDishModal },
-                    { label: "Categorie", onSelect: openCategoryManager },
-                    {
-                      label: "Riordina i piatti",
-                      onSelect: openReorderModal,
-                      disabled: !activeCategory || visibleItems.length <= 1,
-                    },
-                  ]}
-                />
-                <button
-                  type="button"
-                  className="btn-primary admin-btn-sm admin-hide-phone"
-                  onClick={openNewDishModal}
-                >
-                  <AdminUiIcon name="plus" />
-                  Nuovo piatto
-                </button>
-              </>
-            ) : null}
-            {menuSubview === "ingredients" ? (
+          menuSubview === "translations" ? null : (
+            <>
               <AdminRowMenu
-                label="Altre azioni degli ingredienti"
-                items={[
-                  { label: "Nuovo ingrediente", onSelect: () => setShowIngredientModal(true) },
-                  { label: "Filtra allergeni", onSelect: () => setShowAllergenFilters(true) },
-                ]}
+                label={
+                  menuSubview === "dishes"
+                    ? "Altre azioni del menu"
+                    : "Altre azioni degli ingredienti"
+                }
+                items={
+                  menuSubview === "dishes"
+                    ? [
+                        { label: "Categorie", onSelect: openCategoryManager },
+                        {
+                          label: "Riordina i piatti",
+                          onSelect: openReorderModal,
+                          disabled: !activeCategory || visibleItems.length <= 1,
+                        },
+                        { label: "Traduzioni", onSelect: () => setMenuSubview("translations") },
+                      ]
+                    : [
+                        { label: "Filtra allergeni", onSelect: () => setShowAllergenFilters(true) },
+                        { label: "Traduzioni", onSelect: () => setMenuSubview("translations") },
+                      ]
+                }
               />
-            ) : null}
-          </>
+              <button
+                type="button"
+                className="btn-primary admin-btn-sm admin-menu-new-btn"
+                onClick={
+                  menuSubview === "dishes"
+                    ? openNewDishModal
+                    : () => setShowIngredientModal(true)
+                }
+              >
+                <AdminUiIcon name="plus" />
+                <span className="admin-menu-new-label">
+                  {menuSubview === "dishes" ? "Nuovo piatto" : "Nuovo ingrediente"}
+                </span>
+              </button>
+            </>
+          )
         }
       />
+      {menuSubview === "translations" ? (
+        <button
+          type="button"
+          className="admin-link-btn admin-menu-back"
+          onClick={() => setMenuSubview("dishes")}
+        >
+          ← Menu
+        </button>
+      ) : (
+        <div className="admin-menu-switch">
+          <AdminSegmented
+            label="Sezione del menu"
+            value={menuSubview}
+            options={[
+              { value: "dishes", label: "Piatti" },
+              { value: "ingredients", label: "Ingredienti" },
+            ]}
+            onChange={setMenuSubview}
+          />
+        </div>
+      )}
       {feedback ? <p className="success-text">{feedback}</p> : null}
       {error ? <p className="error-text">{error}</p> : null}
 
