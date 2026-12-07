@@ -11,7 +11,8 @@
     "images:migrate:webp": "node scripts/migrate-menu-images-webp.mjs",
     "images:migrate:webp:dry": "node scripts/migrate-menu-images-webp.mjs --dry",
     "menu:i18n:export": "node --experimental-strip-types --no-warnings scripts/menu-i18n-export.mjs",
-    "menu:i18n:import": "node --experimental-strip-types --no-warnings scripts/menu-i18n-import.mjs"
+    "menu:i18n:import": "node --experimental-strip-types --no-warnings scripts/menu-i18n-import.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts"
   },
   "keywords": [
     "nextjs",
