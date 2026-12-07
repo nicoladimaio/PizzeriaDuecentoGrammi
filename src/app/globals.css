@@ -8216,18 +8216,14 @@ p {
   flex: none;
 }
 
+/* Il simbolo della spiga, colorato col verde del pannello. */
 .admin-mark {
-  width: 34px;
+  width: 24px;
   height: 34px;
   flex: none;
-  border-radius: 10px;
   background: var(--accent);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  display: grid;
-  place-items: center;
+  -webkit-mask: url("/assets/admin-spiga.png") center / contain no-repeat;
+  mask: url("/assets/admin-spiga.png") center / contain no-repeat;
 }
 
 .admin-sidebar {

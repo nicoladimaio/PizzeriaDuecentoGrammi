@@ -28,9 +28,7 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   return (
     <nav className="admin-sidebar" aria-label="Sezioni">
-      <span className="admin-mark" aria-hidden>
-        200
-      </span>
+      <span className="admin-mark" aria-hidden />
       {items.map((item) => (
         <button
           key={item.section}

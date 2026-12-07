@@ -127,3 +127,17 @@
 - [ ] **Step 2: Verifica completa** con emulatori e server di prova fermati prima (le porte 8181/9099/3000 servono ai test; chiudere il java rimasto sulla 8181): `npm test`, `npm run test:rules`, `npm run test:users-api`, `npx tsc --noEmit`, `npm run lint`, `npm run build` → tutti verdi.
 - [ ] **Step 3: Rilanciare** emulatori e server di prova per le prove dell'utente.
 - [ ] **Step 4: Commit** `git commit -m "Roadmap: barra laterale del pannello"`
+
+### Task 6: La spiga al posto del "200" (aggiunta del 7/12)
+
+Scelta B dell'anteprima https://claude.ai/artifact/EGL2jJxwEYWjZjm4QKfm3K: simbolo della spiga verde salvia, senza riquadro, in alto nella barra e nell'intestazione del menu del telefono. Scartati: niente (menu del telefono troppo spoglio), spiga sul riquadro (stesso peso di oggi), `logo.jpg` intero (a 34px la scritta non si legge).
+
+**Files:**
+- Create: `public/assets/admin-spiga.png` — `logo1_hq.png` ritagliato ai bordi trasparenti e ridotto a 48×96 (circa 9 KB) con sharp; resta `logo1_hq.png` intatto per il sito pubblico.
+- Modify: `src/components/admin-sidebar.tsx`, `src/components/admin-mobile-nav.tsx` — lo `<span className="admin-mark" aria-hidden>` resta, senza il testo "200".
+- Modify: `src/app/globals.css` — `.admin-mark`: 24×34px, niente riquadro né testo, `background: var(--accent)` con `mask: url(/assets/admin-spiga.png) center / contain no-repeat` (e `-webkit-mask`); nella barra `margin-bottom` tale che la prima voce resti circa alla stessa altezza di prima.
+
+- [ ] **Step 1: Implement** immagine, componenti e CSS come sopra.
+- [ ] **Step 2: Verificare** con Chrome headless sugli emulatori a 1280px e 390px (menu aperto): spiga verde nitida, allineata al centro della barra, nessun "200" rimasto.
+- [ ] **Step 3: Run** `npm test`, `npx tsc --noEmit`, `npm run lint` → verdi.
+- [ ] **Step 4: Commit** `git commit -m "Pannello: la spiga al posto del 200"`

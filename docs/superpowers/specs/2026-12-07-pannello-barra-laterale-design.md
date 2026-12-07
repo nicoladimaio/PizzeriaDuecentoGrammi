@@ -55,7 +55,11 @@ Mostrati nell'anteprima, scelti dall'utente:
 
 - Colonna fissa a sinistra, larga 60px, a tutta altezza, sul fondo della
   pagina, separata da un filo sottile. Il contenuto si sposta a destra.
-- In alto il segno "200" (quadratino verde salvia), poi le voci concesse:
+- In alto il simbolo della spiga (da `logo1_hq.png`), verde salvia, senza
+  riquadro (scelta B dell'anteprima del 7/12,
+  https://claude.ai/artifact/EGL2jJxwEYWjZjm4QKfm3K; prima c'era il segno
+  "200"); lo stesso simbolo apre l'intestazione del menu del telefono. Poi le
+  voci concesse:
   Home, Prenotazioni, Menu, Impostazioni, Utenti, con le icone a linea di oggi
   (`AdminNavIcon`).
 - Voce attiva: foglietto bianco con ombra leggerissima, icona verde salvia e

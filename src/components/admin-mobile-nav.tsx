@@ -109,9 +109,7 @@ export function AdminMobileNav({
             aria-modal="true"
           >
             <div className="admin-drawer-head">
-              <span className="admin-mark" aria-hidden>
-                200
-              </span>
+              <span className="admin-mark" aria-hidden />
               <span>
                 <strong>Duecento Grammi</strong>
                 <small>Area riservata</small>
