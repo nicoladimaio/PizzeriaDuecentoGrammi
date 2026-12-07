@@ -28,6 +28,13 @@ Codice pronto (vedi `docs/superpowers/specs/2026-12-07-utenti-francese-sicurezza
 5. Togliere `NEXT_PUBLIC_ADMIN_EMAILS` dalle variabili di Netlify (non serve più).
 6. Prove dell'utente: login dello zio; sezione Utenti: creare un utente "solo Prenotazioni" con un'email personale, ricevere l'invito, scegliere la password, entrare e vedere solo Prenotazioni; sito in francese con una prenotazione di prova.
 
+Nello stesso rilascio, il pannello rinnovato (vedi `docs/superpowers/specs/2026-12-07-pannello-barra-laterale-design.md`):
+- barra laterale sottile a sole icone sul computer e sul tablet (da 768px), barra in alto con menu che scorre sul telefono, al posto della barra in basso;
+- in fondo alla barra **Vai al sito** (home pubblica, si resta collegati) e il cerchio con l'iniziale che apre nome, permessi ed **Esci**;
+- Esci porta sempre alla pagina di accesso (prima a volte alla home del sito, a volte all'accesso); tolto il tasto "Logout" dentro le Impostazioni;
+- stile più calmo: schede bianche senza sfumature, un solo colore d'azione, titoli in Manrope;
+- nessuno può cambiare i propri permessi: li cambia solo un altro utente con il permesso Utenti.
+
 Controlli nelle console (non nel codice):
 - Netlify: `TURNSTILE_SECRET_KEY` e `NEXT_PUBLIC_TURNSTILE_SITE_KEY` impostate (se mancano il server non verifica il captcha).
 - Firebase Authentication → Impostazioni → Azioni utente: disattivare la creazione di account dall'esterno (gli account li crea solo la sezione Utenti).
