@@ -12,7 +12,8 @@
     "images:migrate:webp:dry": "node scripts/migrate-menu-images-webp.mjs --dry",
     "menu:i18n:export": "node --experimental-strip-types --no-warnings scripts/menu-i18n-export.mjs",
     "menu:i18n:import": "node --experimental-strip-types --no-warnings scripts/menu-i18n-import.mjs",
-    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-dg \"node --test tests/rules/rules.test.mjs\""
   },
   "keywords": [
     "nextjs",
@@ -35,6 +36,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/node": "^25.7.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

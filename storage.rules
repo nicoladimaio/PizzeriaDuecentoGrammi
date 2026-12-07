@@ -1,16 +1,18 @@
 rules_version = '2';
 
+// Foto del menu: lettura pubblica, scrittura solo con il permesso `menu`
+// (claim `perms` sull'account Firebase, vedi firestore.rules).
 service firebase.storage {
   match /b/{bucket}/o {
-    function isAdmin() {
+    function can(permission) {
       return request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email in ["mail@duecentogrammi.it"];
+        && request.auth.token.perms is list
+        && permission in request.auth.token.perms;
     }
 
     match /menu-items/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if can('menu');
     }
 
     match /{allPaths=**} {

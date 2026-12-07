@@ -1,35 +1,34 @@
 rules_version = '2';
 
+// Permessi dell'area riservata: claim `perms` sull'account Firebase
+// (reservations, settings, menu, users), assegnati dalla sezione Utenti.
+// Il sito pubblico e le API leggono con firebase-admin, che ignora queste regole.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
+    function can(permission) {
       return request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email in ["mail@duecentogrammi.it"];
+        && request.auth.token.perms is list
+        && permission in request.auth.token.perms;
     }
 
     match /reservations/{reservationId} {
-      allow read, create, update, delete: if isAdmin();
+      allow read, write: if can('reservations');
     }
 
     match /reservation_status/{code} {
-      allow read: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow read, write: if can('reservations');
     }
 
     match /menu_items/{itemId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow read, write: if can('menu');
     }
 
     match /menu_categories/{categoryId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow read, write: if can('menu');
     }
 
     match /menu_ingredients/{ingredientId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow read, write: if can('menu');
     }
   }
 }
