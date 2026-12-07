@@ -1091,8 +1091,7 @@ h3 {
 }
 
 .story-card,
-.card-block,
-.admin-card {
+.card-block {
   background: linear-gradient(165deg, #fff, var(--paper));
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -1117,6 +1116,15 @@ p {
 
 .admin-page-main {
   padding-bottom: 2.5rem;
+}
+
+/* Pannello: schede bianche, bordo leggero, niente sfumature. */
+.admin-card {
+  background: #fff;
+  border: 1px solid rgba(31, 42, 49, 0.1);
+  border-radius: 16px;
+  padding: 1.2rem;
+  box-shadow: none;
 }
 
 .hero-mini {
@@ -1982,16 +1990,16 @@ p {
   border: 1px solid rgba(39, 66, 78, 0.22);
   border-radius: 12px;
   min-height: 38px;
-  background: linear-gradient(180deg, #ffffff, #f2f7f8);
+  background: #fff;
   color: #284551;
   font-weight: 700;
   cursor: pointer;
 }
 
 .admin-proposal-day-card.active {
-  border-color: #24404c;
-  background: linear-gradient(160deg, #2d5161, #1f3d49);
-  color: #f3f9fa;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }
 
 .admin-proposal-time-grid {
@@ -2215,10 +2223,11 @@ p {
 
 .admin-topbar h2 {
   margin: 0;
-  color: #213944;
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  font-weight: 700;
   letter-spacing: -0.02em;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.4rem, 2.6vw, 1.65rem);
+  color: var(--ink);
 }
 
 .admin-topbar-side {
@@ -2230,10 +2239,10 @@ p {
 
 .admin-topbar p {
   margin: 0.2rem 0 0;
-  color: #4e646e;
   font-size: 0.88rem;
   text-align: right;
   text-transform: capitalize;
+  color: var(--muted);
 }
 
 .admin-home-grid {
@@ -2245,16 +2254,9 @@ p {
 .admin-home-card {
   min-height: 250px;
   padding: 1rem;
-  border-radius: 24px;
-  border: 1px solid rgba(37, 61, 72, 0.12);
-  background:
-    radial-gradient(
-      circle at top right,
-      rgba(110, 151, 159, 0.16),
-      transparent 38%
-    ),
-    linear-gradient(165deg, #ffffff, #f3f7f8);
-  box-shadow: 0 18px 40px rgba(26, 45, 52, 0.08);
+  border-radius: 16px;
+  border: 1px solid rgba(31, 42, 49, 0.1);
+  background: #fff;
   display: flex;
   flex-direction: column;
 }
@@ -2277,19 +2279,22 @@ p {
 }
 
 .admin-home-card-label {
-  color: #49616b;
-  font-size: 0.8rem;
+  color: var(--muted);
+  font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .admin-home-card-metric {
   margin-top: 1.1rem;
-  color: #213944;
+  color: var(--ink);
   font-size: clamp(2.2rem, 5vw, 3rem);
   line-height: 0.95;
   letter-spacing: -0.04em;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-home-card-metric-text {
@@ -2348,15 +2353,15 @@ p {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #406c67, #608983);
+  background: var(--accent);
 }
 
 .admin-home-card-action {
   margin-top: 1rem;
   min-height: 42px;
   border: 0;
-  border-radius: 14px;
-  background: #26434e;
+  border-radius: 12px;
+  background: var(--accent);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 700;
@@ -2368,9 +2373,8 @@ p {
 }
 
 .admin-home-card-action:hover {
-  transform: translateY(-1px);
-  background: #1f3740;
-  box-shadow: 0 12px 24px rgba(31, 55, 64, 0.18);
+  background: var(--accent-deep);
+  transform: none;
 }
 
 .admin-settings-landing {
@@ -2417,7 +2421,7 @@ p {
 
 .admin-settings-tab.active {
   border-color: #2a4a59;
-  background: linear-gradient(135deg, #2a4a59, #365f72);
+  background: var(--accent);
   color: #f2f9fb;
 }
 
@@ -2451,9 +2455,8 @@ p {
 
 .admin-settings-weekday-tab.active {
   border-color: #294651;
-  background: linear-gradient(145deg, #27424e, #365765);
+  background: var(--accent);
   color: #f4fafb;
-  box-shadow: 0 10px 18px rgba(39, 66, 78, 0.16);
 }
 
 .admin-settings-slot-grid {
@@ -2482,10 +2485,9 @@ p {
 
 .admin-settings-slot-chip.active {
   border-color: #294651;
-  background: linear-gradient(145deg, #27424e, #365765);
+  background: var(--accent);
   color: #f4fafb;
   text-decoration: none;
-  box-shadow: 0 10px 18px rgba(39, 66, 78, 0.14);
 }
 
 .admin-settings-slot-chip small {
@@ -2610,7 +2612,7 @@ p {
 .admin-room-card {
   border: 1px solid rgba(40, 69, 83, 0.18);
   border-radius: 14px;
-  background: linear-gradient(165deg, #ffffff, #f4f8fa);
+  background: #fff;
   padding: 0.7rem;
 }
 
@@ -2638,13 +2640,7 @@ p {
 }
 
 .admin-reservations-card {
-  background:
-    radial-gradient(
-      circle at 90% -20%,
-      rgba(84, 130, 153, 0.16),
-      transparent 48%
-    ),
-    linear-gradient(165deg, #ffffff, #f7fbfc);
+  background: #fff;
   min-width: 0;
   overflow-x: hidden;
 }
@@ -2892,14 +2888,14 @@ p {
   height: 56px;
   border-radius: 999px;
   border: 0;
-  background: linear-gradient(145deg, #27424e, #365765);
+  background: var(--accent);
   color: #f4fbfc;
   font-size: 1.65rem;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16px 28px rgba(28, 46, 54, 0.28);
+  box-shadow: 0 10px 24px -8px rgba(20, 40, 40, 0.45);
   cursor: pointer;
   z-index: 130;
 }
@@ -2929,7 +2925,7 @@ p {
 
 .admin-reservation-tab.active {
   border-color: #2a4a59;
-  background: linear-gradient(135deg, #2a4a59, #365f72);
+  background: var(--accent);
   color: #f2f9fb;
 }
 
@@ -2971,10 +2967,7 @@ p {
   margin-bottom: 0.75rem;
   border-radius: 20px;
   border: 1px solid rgba(40, 69, 83, 0.14);
-  background:
-    radial-gradient(circle at top right, rgba(107, 145, 153, 0.14), transparent 32%),
-    linear-gradient(165deg, #ffffff, #f5f9fa);
-  box-shadow: 0 16px 34px rgba(31, 50, 58, 0.08);
+  background: #fff;
 }
 
 .admin-confirmed-day-btn {
@@ -3122,10 +3115,9 @@ p {
 }
 
 .admin-confirmed-day-pill.active {
-  background: linear-gradient(145deg, #27424e, #365765);
+  background: var(--accent);
   border-color: #27424e;
   color: #f3fafb;
-  box-shadow: 0 12px 22px rgba(39, 66, 78, 0.18);
 }
 
 .admin-confirmed-day-pill.active .admin-confirmed-day-pill-label {
@@ -3216,9 +3208,7 @@ p {
   margin-bottom: 0;
   border-radius: 18px;
   padding: 0.72rem;
-  background:
-    radial-gradient(circle at top right, rgba(110, 151, 159, 0.12), transparent 36%),
-    linear-gradient(165deg, rgba(250, 252, 252, 0.98), rgba(243, 248, 249, 0.96));
+  background: #fff;
 }
 
 .admin-confirmed-calendar-day {
@@ -3287,10 +3277,7 @@ p {
   border: 1px solid rgba(40, 69, 83, 0.16);
   border-radius: 18px;
   padding: 0.75rem;
-  background:
-    radial-gradient(circle at top right, rgba(109, 147, 154, 0.08), transparent 34%),
-    linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 251, 0.92));
-  box-shadow: 0 14px 28px rgba(31, 50, 58, 0.06);
+  background: #fff;
 }
 
 .admin-time-slot-block.current {
@@ -3310,7 +3297,7 @@ p {
 .admin-reservation-item {
   border: 1px solid rgba(37, 61, 72, 0.18);
   border-radius: 12px;
-  background: linear-gradient(170deg, #ffffff, #f8fbfc);
+  background: #fff;
   color: #2a424d;
   min-height: 56px;
   padding: 0.58rem 0.72rem;
@@ -3346,10 +3333,7 @@ p {
 .admin-reservation-item-arrived {
   opacity: 1;
   border-color: rgba(21, 101, 52, 0.34);
-  background: linear-gradient(165deg, #eefaf1, #dff4e6);
-  box-shadow:
-    inset 0 0 0 1px rgba(22, 101, 52, 0.12),
-    0 8px 18px rgba(21, 101, 52, 0.12);
+  background: #eef6f3;
 }
 
 .admin-arrived-badge {
@@ -3438,13 +3422,7 @@ p {
   border: 1px solid rgba(38, 62, 74, 0.16);
   border-radius: 18px;
   padding: 0.82rem 0.9rem;
-  background:
-    radial-gradient(
-      circle at 85% 0%,
-      rgba(94, 140, 158, 0.16),
-      transparent 52%
-    ),
-    linear-gradient(165deg, #ffffff, #f2f7f9);
+  background: #fff;
 }
 
 .admin-head-kicker {
@@ -3818,7 +3796,7 @@ p {
 
 .admin-mini-btn {
   border: 1px solid var(--line);
-  background: linear-gradient(165deg, #ffffff, #f7fafa);
+  background: #fff;
   color: #29424c;
   border-radius: 12px;
   min-height: 38px;
@@ -3834,14 +3812,13 @@ p {
 }
 
 .admin-mini-btn:hover {
-  transform: translateY(-1px);
   border-color: rgba(43, 81, 78, 0.32);
-  background: linear-gradient(165deg, #ffffff, #f0f5f5);
-  box-shadow: 0 8px 18px rgba(39, 67, 75, 0.1);
+  background: #f3f6f6;
+  transform: none;
 }
 
 .admin-mini-btn.active {
-  background: linear-gradient(120deg, var(--accent), var(--accent-deep));
+  background: var(--accent);
   border-color: transparent;
   color: #fff;
 }
@@ -4627,7 +4604,7 @@ p {
   padding: 0.12rem 0.54rem;
   border-radius: 999px;
   border: 1px solid rgba(43, 81, 78, 0.26);
-  background: linear-gradient(165deg, #f7fbfb, #edf4f4);
+  background: #eef5f3;
   color: #35515b;
   font-size: 0.72rem;
   font-weight: 750;
@@ -4640,7 +4617,7 @@ p {
   border: 1px solid rgba(43, 81, 78, 0.2);
   border-radius: 12px;
   padding: 0.18rem;
-  background: linear-gradient(165deg, #ffffff, #f4f8f8);
+  background: #fff;
 }
 
 .admin-order-controls .icon-btn {
@@ -4704,9 +4681,9 @@ p {
   padding: 0.95rem 1rem;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(145deg, rgba(15, 26, 32, 0.98), rgba(33, 51, 60, 0.96));
+  background: #fff;
   color: #ffffff;
-  box-shadow: 0 20px 44px rgba(5, 11, 14, 0.42);
+  box-shadow: 0 12px 30px -12px rgba(20, 40, 40, 0.3);
   backdrop-filter: blur(10px);
 }
 
@@ -5019,13 +4996,7 @@ p {
   margin-top: 0.25rem;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background:
-    radial-gradient(
-      circle at 50% 18%,
-      rgba(255, 255, 255, 0.96),
-      rgba(238, 243, 244, 0.92)
-    ),
-    #eef3f4;
+  background: #fff;
   min-height: 300px;
   max-height: 52vh;
   padding: 0.85rem;
@@ -5095,7 +5066,7 @@ p {
   justify-content: center;
   border: 1px solid rgba(52, 84, 96, 0.25);
   border-radius: 10px;
-  background: linear-gradient(165deg, #ffffff, #f5f9f9);
+  background: #fff;
   color: #2d4a56;
   min-height: 36px;
   padding: 0.42rem 0.72rem;
@@ -5607,10 +5578,10 @@ p {
   top: 0;
   z-index: 14;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
   padding: 0.45rem 0 0.5rem;
-  background: linear-gradient(180deg, #f4f7f7, rgba(244, 247, 247, 0.92));
+  background: var(--bg);
   border-bottom: 1px solid rgba(49, 76, 86, 0.12);
   margin-bottom: 0.8rem;
 }
@@ -5635,7 +5606,7 @@ p {
 }
 
 .admin-tab.active {
-  background: linear-gradient(120deg, var(--accent), var(--accent-deep));
+  background: var(--accent);
   border-color: transparent;
   color: #fff;
 }
@@ -8656,4 +8627,52 @@ p {
   .admin-drawer-panel {
     animation: none;
   }
+}
+
+/* Pulsanti dentro il pannello: uno pieno per l'azione principale, gli altri
+   leggeri. Il sito pubblico non cambia. */
+.admin-page-main .btn-primary {
+  background: var(--accent);
+  border-radius: 12px;
+}
+
+.admin-page-main .btn-primary:hover {
+  background: var(--accent-deep);
+  transform: none;
+  filter: none;
+}
+
+.admin-page-main .btn-secondary {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid rgba(31, 42, 49, 0.14);
+  border-radius: 12px;
+}
+
+.admin-page-main .btn-secondary:hover {
+  background: #f3f6f6;
+  transform: none;
+  filter: none;
+}
+
+/* Titoli del pannello in Manrope, come il resto: niente grazie. */
+.admin-page-main h2,
+.admin-page-main h3,
+.admin-page-main h4 {
+  font-family: var(--font-body), sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Scelte attive (giorni lavorativi, ospiti) nel colore d'azione. */
+.admin-page-main .booking-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* card-block è condivisa col sito pubblico: nel pannello è una scheda piatta. */
+.admin-page-main .card-block {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: none;
 }
