@@ -57,15 +57,23 @@ import { CopySettingsModal } from "@/components/admin-reservations/copy-settings
 import { ConfirmedCalendarModal } from "@/components/admin-reservations/confirmed-calendar-modal";
 import { SettingsCalendarPickerModal } from "@/components/admin-reservations/settings-calendar-picker-modal";
 import { AdminPageHead } from "@/components/admin-page-head";
+import { sendReservationDecision } from "@/lib/admin-reservation-decision";
 
 export function AdminReservationsPanel({
   highlightedCode,
   settingsOnly,
   onSettingsLeaveGuardChange,
+  initialAction,
+  initialView,
+  initialTab,
 }: {
   highlightedCode?: string;
   settingsOnly?: boolean;
   onSettingsLeaveGuardChange?: (guard: SettingsLeaveGuard | null) => void;
+  /** "new": apre subito la finestra Nuova prenotazione (dalla home). */
+  initialAction?: "new";
+  initialView?: "open" | "confirmed";
+  initialTab?: SettingsTab;
 }) {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<AdminReservationRow[]>([]);
@@ -92,7 +100,9 @@ export function AdminReservationsPanel({
     "holiday" | "opening"
   >("holiday");
   const [holidayMonth, setHolidayMonth] = useState(monthKey(new Date()));
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>("general");
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>(
+    initialTab ?? "general",
+  );
   const [selectedAvailabilityWeekday, setSelectedAvailabilityWeekday] = useState(
     new Date().getDay(),
   );
@@ -105,7 +115,7 @@ export function AdminReservationsPanel({
   const confirmedDayStripRef = useRef<HTMLDivElement | null>(null);
   const [reservationsView, setReservationsView] = useState<
     "open" | "confirmed"
-  >("confirmed");
+  >(initialView ?? "confirmed");
   const [confirmedSelectedDate, setConfirmedSelectedDate] = useState("");
   const [decisionDialogMode, setDecisionDialogMode] =
     useState<DecisionDialogMode | null>(null);
@@ -698,12 +708,6 @@ export function AdminReservationsPanel({
     setActiveDecisionAction(action);
 
     try {
-      const auth = getClientAuth();
-      const token = await auth.currentUser?.getIdToken();
-      if (!token) {
-        throw new Error("Sessione admin non valida.");
-      }
-
       const draft = drafts[row.code] ?? {
         ownerResponse: "",
         proposedDate: "",
@@ -712,36 +716,15 @@ export function AdminReservationsPanel({
 
       // Se il proprietario non scrive nulla il cliente riceve solo il testo
       // standard dell'email, già tradotto nella sua lingua.
-      const ownerResponse = draft.ownerResponse.trim();
-
-      const response = await fetch(`/api/reservations/${row.code}/decision`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          action,
-          ownerResponse,
-          proposedDate: draft.proposedDate,
-          proposedTime: draft.proposedTime,
-        }),
+      const { notificationError } = await sendReservationDecision({
+        code: row.code,
+        action,
+        ownerResponse: draft.ownerResponse.trim(),
+        proposedDate: draft.proposedDate,
+        proposedTime: draft.proposedTime,
       });
-
-      const data = await parseJsonResponse<{
-        error?: string;
-        customerNotificationSent?: boolean;
-        customerNotificationError?: string;
-      }>(response);
-      if (!response.ok) {
-        throw new Error(data.error ?? "Aggiornamento non riuscito.");
-      }
-
-      if (
-        data.customerNotificationSent === false &&
-        data.customerNotificationError
-      ) {
-        setError(data.customerNotificationError);
+      if (notificationError) {
+        setError(notificationError);
       }
 
       setSelectedCode(null);
@@ -1021,6 +1004,16 @@ export function AdminReservationsPanel({
     });
     setManualReservationError(null);
   };
+
+  // Dalla home "Nuova prenotazione": la finestra si apre appena ci sono gli orari.
+  const [openManualOnLoad, setOpenManualOnLoad] = useState(
+    initialAction === "new",
+  );
+  if (openManualOnLoad && !loading && !settingsLoading) {
+    setOpenManualOnLoad(false);
+    resetManualReservationForm();
+    setShowManualReservationModal(true);
+  }
 
   const submitManualReservation = async () => {
     setManualReservationError(null);

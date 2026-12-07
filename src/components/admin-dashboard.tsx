@@ -24,7 +24,12 @@ import { AdminReservationsPanel } from "@/components/admin-reservations-panel";
 import { AdminUsersPanel } from "@/components/admin-users-panel";
 import type { SettingsLeaveGuard } from "@/components/admin-reservations/types";
 import type { ReservationSettings, ReservationStatus } from "@/types/reservation";
-import { defaultSettings } from "@/components/admin-reservations/settings";
+import {
+  defaultSettings,
+  isBookingOpenOnDateKey,
+} from "@/components/admin-reservations/settings";
+import { AdminHome, type AdminSectionIntent } from "@/components/admin-home";
+import { summarizeHome, type HomeReservation } from "@/lib/admin-home";
 import {
   canOpenSection,
   permissionsSummary,
@@ -33,16 +38,30 @@ import {
   type AdminSection,
 } from "@/lib/admin-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
-import { AdminNavIcon } from "@/components/admin-nav-icon";
 import { AdminPageHead } from "@/components/admin-page-head";
 import { AdminProfileMenu } from "@/components/admin-profile-menu";
 import { AdminSidebar } from "@/components/admin-sidebar";
 
-type ReservationSummary = {
-  date?: unknown;
-  time?: unknown;
-  status?: unknown;
-  guests?: unknown;
+// Solo i campi che servono alla home; i documenti incompleti vengono scartati.
+const toHomeReservation = (data: Record<string, unknown>): HomeReservation | null => {
+  const { code, customerName, date, time, guests, status, notes } = data;
+  if (
+    typeof code !== "string" ||
+    typeof date !== "string" ||
+    typeof time !== "string" ||
+    typeof status !== "string"
+  ) {
+    return null;
+  }
+  return {
+    code,
+    customerName: typeof customerName === "string" ? customerName : "",
+    date,
+    time,
+    guests: typeof guests === "number" ? guests : 0,
+    status: status as ReservationStatus,
+    notes: typeof notes === "string" && notes.trim() ? notes.trim() : undefined,
+  };
 };
 
 type MenuEntrySummary = {
@@ -85,11 +104,11 @@ export function AdminDashboard({
   const [activeSection, setActiveSection] = useState<AdminSection>(
     initialSection ?? "home",
   );
-  const [reservations, setReservations] = useState<ReservationSummary[]>([]);
-  const [visibleMenuItemsCount, setVisibleMenuItemsCount] = useState(0);
-  const [visibleMenuCategoriesCount, setVisibleMenuCategoriesCount] =
-    useState(0);
-  const [menuIngredientsCount, setMenuIngredientsCount] = useState(0);
+  const [reservations, setReservations] = useState<HomeReservation[]>([]);
+  const [menuCounts, setMenuCounts] = useState({ online: 0, hidden: 0 });
+  const [sectionIntent, setSectionIntent] = useState<AdminSectionIntent | null>(
+    null,
+  );
   const [reservationSettings, setReservationSettings] = useState<ReservationSettings>(
     defaultSettings,
   );
@@ -264,7 +283,9 @@ export function AdminDashboard({
       collection(db, "reservations"),
       (snapshot) => {
         setReservations(
-          snapshot.docs.map((doc) => doc.data() as ReservationSummary),
+          snapshot.docs
+            .map((doc) => toHomeReservation(doc.data()))
+            .filter((row): row is HomeReservation => row !== null),
         );
       },
       () => {
@@ -327,50 +348,13 @@ export function AdminDashboard({
     const unsubscribe = onSnapshot(
       collection(db, "menu_items"),
       (snapshot) => {
-        setVisibleMenuItemsCount(
-          snapshot.docs.filter(
-            (doc) => (doc.data() as MenuEntrySummary).visible !== false,
-          ).length,
-        );
+        const online = snapshot.docs.filter(
+          (doc) => (doc.data() as MenuEntrySummary).visible !== false,
+        ).length;
+        setMenuCounts({ online, hidden: snapshot.size - online });
       },
       () => {
-        setVisibleMenuItemsCount(0);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [canMenu]);
-
-  useEffect(() => {
-    if (!canMenu) return;
-    const db = getClientDb();
-    const unsubscribe = onSnapshot(
-      collection(db, "menu_categories"),
-      (snapshot) => {
-        setVisibleMenuCategoriesCount(
-          snapshot.docs.filter(
-            (doc) => (doc.data() as MenuEntrySummary).visible !== false,
-          ).length,
-        );
-      },
-      () => {
-        setVisibleMenuCategoriesCount(0);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [canMenu]);
-
-  useEffect(() => {
-    if (!canMenu) return;
-    const db = getClientDb();
-    const unsubscribe = onSnapshot(
-      collection(db, "menu_ingredients"),
-      (snapshot) => {
-        setMenuIngredientsCount(snapshot.size);
-      },
-      () => {
-        setMenuIngredientsCount(0);
+        setMenuCounts({ online: 0, hidden: 0 });
       },
     );
 
@@ -448,8 +432,9 @@ export function AdminDashboard({
     setShowUnsavedSettingsModal(true);
   };
 
-  const openSection = (section: AdminSection) => {
+  const openSection = (section: AdminSection, intent?: AdminSectionIntent) => {
     if (!canOpenSection(perms, section)) return;
+    setSectionIntent(intent ?? null);
     if (activeSection === "settings") {
       attemptLeaveSettings({ nextSection: section });
       return;
@@ -477,45 +462,16 @@ export function AdminDashboard({
   }
 
   const currentDay = todayKey();
-  const activeReservations = reservations.filter((reservation) => {
-    const status = reservation.status as ReservationStatus | undefined;
-    return (
-      typeof reservation.date === "string" &&
-      reservation.date >= currentDay &&
-      (status === "pending" || status === "proposed" || status === "confirmed")
-    );
-  });
-
-  const pendingReservationsCount = activeReservations.filter(
-    (reservation) => reservation.status === "pending",
-  ).length;
-  const proposedReservationsCount = activeReservations.filter(
-    (reservation) => reservation.status === "proposed",
-  ).length;
-  const reservationsAttentionCount =
-    pendingReservationsCount + proposedReservationsCount;
-
-  const todayReservations = activeReservations.filter(
-    (reservation) =>
-      reservation.date === currentDay && reservation.status === "confirmed",
-  );
-  const todayGuestsCount = todayReservations.reduce((sum, reservation) => {
-    return sum + (typeof reservation.guests === "number" ? reservation.guests : 0);
-  }, 0);
-  const firstReservationTime =
-    todayReservations
-      .map((reservation) =>
-        typeof reservation.time === "string" ? reservation.time : "",
-      )
-      .filter(Boolean)
-      .sort((left, right) => left.localeCompare(right))[0] ?? "--:--";
-
-  const dashboardDate = formatDashboardDate();
-  const totalCapacity = reservationSettings.capacityPerSlot;
-  const occupancyRatio =
-    totalCapacity > 0
-      ? Math.min((todayGuestsCount / totalCapacity) * 100, 100)
-      : 0;
+  const homeSummary = summarizeHome(reservations, currentDay);
+  const reservationsAttentionCount = homeSummary.attentionCount;
+  const openToday = isBookingOpenOnDateKey(currentDay, reservationSettings);
+  const dashboardDate = canReadSettings
+    ? `${formatDashboardDate()} · ${
+        openToday
+          ? `aperti stasera dalle ${reservationSettings.openTime} alle ${reservationSettings.closeTime}`
+          : "oggi chiuso"
+      }`
+    : formatDashboardDate();
   const firstName = userName.trim().split(/\s+/)[0] ?? "";
   const topbarTitle = sectionTitle(activeSection, firstName);
   const navItems = visibleNavItems(perms);
@@ -568,115 +524,18 @@ export function AdminDashboard({
       ) : null}
 
       {activeSection === "home" ? (
-        <div className="admin-home-grid">
-          {canReservations ? (
-          <article className="admin-home-card">
-            <div className="admin-home-card-head">
-              <span className="admin-home-card-icon" aria-hidden>
-                <AdminNavIcon icon="reservations" />
-              </span>
-              <span className="admin-home-card-label">Prenotazioni</span>
-            </div>
-            <strong className="admin-home-card-metric">
-              {todayReservations.length}
-            </strong>
-            <p className="admin-home-card-copy">
-              {todayReservations.length > 0
-                ? "Coperti confermati oggi"
-                : "Nessuna prenotazione per oggi"}
-            </p>
-            <div className="admin-home-card-meta">
-              {todayReservations.length > 0 ? (
-                <>
-                  <span>Coperti: {todayGuestsCount}</span>
-              <div
-                className="admin-home-progress"
-                aria-hidden
-              >
-                <span
-                  className="admin-home-progress-bar"
-                  style={{ width: `${occupancyRatio}%` }}
-                />
-              </div>
-              <span className="admin-home-meta-neutral">
-                🕘 Prima: {firstReservationTime}
-              </span>
-                </>
-              ) : null}
-              {reservationsAttentionCount > 0 ? (
-                <span className="admin-home-meta-warm">
-                  ⚠️ Da gestire: {reservationsAttentionCount}
-                </span>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              className="admin-home-card-action"
-              onClick={() => openSection("reservations")}
-            >
-              Vai alle prenotazioni
-            </button>
-          </article>
-          ) : null}
-
-          {canMenu ? (
-          <article className="admin-home-card">
-            <div className="admin-home-card-head">
-              <span className="admin-home-card-icon" aria-hidden>
-                <AdminNavIcon icon="menu" />
-              </span>
-              <span className="admin-home-card-label">Menu</span>
-            </div>
-            <strong className="admin-home-card-metric">
-              {visibleMenuItemsCount}
-            </strong>
-            <p className="admin-home-card-copy">Piatti online</p>
-            <div className="admin-home-card-meta">
-              <span>{visibleMenuCategoriesCount} categorie</span>
-              <span>{menuIngredientsCount} ingredienti</span>
-            </div>
-            <button
-              type="button"
-              className="admin-home-card-action"
-              onClick={() => openSection("menu")}
-            >
-              Apri menu
-            </button>
-          </article>
-          ) : null}
-
-          {canReadSettings ? (
-          <article className="admin-home-card">
-            <div className="admin-home-card-head">
-              <span className="admin-home-card-icon" aria-hidden>
-                <AdminNavIcon icon="settings" />
-              </span>
-              <span className="admin-home-card-label">Servizio</span>
-            </div>
-            <strong className="admin-home-card-metric admin-home-card-metric-text">
-              Oggi
-            </strong>
-            <p className="admin-home-card-copy">
-              Assetto del servizio prenotazioni di oggi
-            </p>
-            <div className="admin-home-card-meta">
-              <span>Capienza totale: {totalCapacity}</span>
-              <span>
-                Servizio: {reservationSettings.openTime} - {reservationSettings.closeTime}
-              </span>
-            </div>
-            {perms.includes("settings") ? (
-              <button
-                type="button"
-                className="admin-home-card-action"
-                onClick={() => openSection("settings")}
-              >
-                Apri impostazioni
-              </button>
-            ) : null}
-          </article>
-          ) : null}
-        </div>
+        <AdminHome
+          summary={homeSummary}
+          today={currentDay}
+          canReservations={canReservations}
+          canMenu={canMenu}
+          canSettings={canOpenSection(perms, "settings")}
+          capacity={reservationSettings.capacityPerSlot}
+          menuOnline={menuCounts.online}
+          menuHidden={menuCounts.hidden}
+          onOpen={openSection}
+          onGoToSite={requestGoToSite}
+        />
       ) : null}
 
       {activeSection === "menu" ? <AdminMenuPanel /> : null}
@@ -684,13 +543,18 @@ export function AdminDashboard({
       {activeSection === "users" ? <AdminUsersPanel /> : null}
 
       {activeSection === "reservations" ? (
-        <AdminReservationsPanel highlightedCode={highlightedCode} />
+        <AdminReservationsPanel
+          highlightedCode={sectionIntent?.highlight ?? highlightedCode}
+          initialAction={sectionIntent?.action}
+          initialView={sectionIntent?.view}
+        />
       ) : null}
 
       {activeSection === "settings" ? (
         <AdminReservationsPanel
           settingsOnly
           onSettingsLeaveGuardChange={setSettingsLeaveGuard}
+          initialTab={sectionIntent?.tab}
         />
       ) : null}
       </div>
