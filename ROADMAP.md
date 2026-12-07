@@ -17,6 +17,24 @@ Lista delle attività aperte sul sito. Si aggiorna man mano che si chiudono i pu
    - dopo il prossimo deploy: bottoni delle categorie nel menu su Android e iPhone (corretto lo scroll che si bloccava o tornava alla prima categoria).
 2. **Regole Firestore**: la modifica è già in `firestore.rules` (non committata). `menu_items`, `menu_categories` e `menu_ingredients` leggibili solo dall'admin; il sito pubblico legge il menu dal server con firebase-admin, che ignora le regole. Pubblicare con `firebase deploy --only firestore:rules` (non passa da Netlify) dopo le prove, poi controllare menu pubblico e pannello.
 
+## Rilascio utenti, francese e sicurezza (dicembre 2026)
+
+Codice pronto (vedi `docs/superpowers/specs/2026-12-07-utenti-francese-sicurezza-design.md`). Ordine del rilascio, senza interruzioni per lo zio:
+
+1. `npm run admin:bootstrap -- <email dello zio> --dry`, poi senza `--dry`: gli dà tutti i permessi (il codice attuale li ignora, si può fare prima del deploy).
+2. Traduzioni francesi del menu: `menu:i18n:export`, traduzione, `menu:i18n:import -- fr <file>`.
+3. Push unico, controllo del permalink, pubblicazione.
+4. Subito dopo: `firebase deploy --only firestore:rules,storage` (regole a permessi, senza email).
+5. Togliere `NEXT_PUBLIC_ADMIN_EMAILS` dalle variabili di Netlify (non serve più).
+6. Prove dell'utente: login dello zio; sezione Utenti: creare un utente "solo Prenotazioni" con un'email personale, ricevere l'invito, scegliere la password, entrare e vedere solo Prenotazioni; sito in francese con una prenotazione di prova.
+
+Controlli nelle console (non nel codice):
+- Netlify: `TURNSTILE_SECRET_KEY` e `NEXT_PUBLIC_TURNSTILE_SITE_KEY` impostate (se mancano il server non verifica il captcha).
+- Firebase Authentication → Impostazioni → Azioni utente: disattivare la creazione di account dall'esterno (gli account li crea solo la sezione Utenti).
+- Restano due avvisi di sicurezza su librerie interne di `firebase-admin` (`@grpc/grpc-js`, `uuid`): si risolvono solo con firebase-admin 14, che oggi manda in crash Netlify. Riprovare quando Netlify lo supporta.
+
+Prove in locale senza toccare la produzione: `npm test`, `npm run test:rules`, `npm run test:users-api` (emulatori Firebase; su Windows a volte il processo java dell'emulatore resta aperto sulla porta 8181 e va chiuso a mano).
+
 ## Manutenzione
 
 3. ~~Dividere i pannelli admin e correggere i 13 errori di lint~~: fatto. Dopo il deploy l'utente prova bene il pannello (menu e prenotazioni).
