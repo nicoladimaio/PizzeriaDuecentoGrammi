@@ -10,6 +10,10 @@ export const normalizePrice = (value: unknown): number | null => {
   return Number(parsed.toFixed(2));
 };
 
+/** Prezzo salvato → testo del campo: 9.5 → "9,50". */
+export const priceToDraft = (price: number): string =>
+  price.toFixed(2).replace(".", ",");
+
 export const formatPriceDraft = (value: string): string => {
   const sanitized = value.replace(/[^\d.,]/g, "").replace(/\./g, ",");
   const [integerPartRaw = "", ...decimalsRaw] = sanitized.split(",");

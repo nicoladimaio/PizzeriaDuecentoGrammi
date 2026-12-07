@@ -43,6 +43,7 @@ import {
 } from "@/components/admin-menu/images";
 import {
   normalizePrice,
+  priceToDraft,
   reorderIds,
   toggleInArray,
 } from "@/components/admin-menu/helpers";
@@ -59,9 +60,7 @@ import { MenuCategoryModal } from "@/components/admin-menu/category-modal";
 import { MenuAllergenFiltersModal } from "@/components/admin-menu/allergen-filters-modal";
 import { MenuNewIngredientModal } from "@/components/admin-menu/new-ingredient-modal";
 import { MenuEditIngredientModal } from "@/components/admin-menu/edit-ingredient-modal";
-import { MenuMobileDock } from "@/components/admin-menu/mobile-dock";
-import { MenuNewDishModal } from "@/components/admin-menu/new-dish-modal";
-import { MenuEditDishModal } from "@/components/admin-menu/edit-dish-modal";
+import { DishFormModal } from "@/components/admin-menu/dish-form-modal";
 import { MenuQuickIngredientModal } from "@/components/admin-menu/quick-ingredient-modal";
 import { MenuReorderOverlay } from "@/components/admin-menu/reorder-overlay";
 import { AdminPageHead } from "@/components/admin-page-head";
@@ -162,15 +161,6 @@ export function AdminMenuPanel() {
     useState<ImageUploadAnalysis | null>(null);
   const [newImageDragActive, setNewImageDragActive] = useState(false);
   const [dishCreatedToast, setDishCreatedToast] = useState<string | null>(null);
-  const [newDishActiveTab, setNewDishActiveTab] = useState<
-    "identity" | "ingredients" | "image"
-  >("identity");
-  const [newDishIdentityOpen, setNewDishIdentityOpen] = useState(true);
-  const [newDishIngredientsOpen, setNewDishIngredientsOpen] = useState(false);
-  const [newDishImageOpen, setNewDishImageOpen] = useState(false);
-  const [showNewExtraAllergensPanel, setShowNewExtraAllergensPanel] =
-    useState(false);
-  const [showMobilePhotoPicker, setShowMobilePhotoPicker] = useState(false);
 
   const [editItemName, setEditItemName] = useState("");
   const [editItemDescription, setEditItemDescription] = useState("");
@@ -193,17 +183,7 @@ export function AdminMenuPanel() {
   const [editImageFile, setEditImageFile] = useState<File | null>(null);
   const [editImageAnalysis, setEditImageAnalysis] =
     useState<ImageUploadAnalysis | null>(null);
-  const [editDishActiveTab, setEditDishActiveTab] = useState<
-    "identity" | "ingredients" | "image"
-  >("identity");
-  const [editDishIdentityOpen, setEditDishIdentityOpen] = useState(true);
-  const [editDishIngredientsOpen, setEditDishIngredientsOpen] = useState(false);
-  const [editDishImageOpen, setEditDishImageOpen] = useState(false);
-  const [showEditExtraAllergensPanel, setShowEditExtraAllergensPanel] =
-    useState(false);
   const [editImageDragActive, setEditImageDragActive] = useState(false);
-  const [showEditMobilePhotoPicker, setShowEditMobilePhotoPicker] =
-    useState(false);
 
   const [showQuickIngredientCreate, setShowQuickIngredientCreate] =
     useState(false);
@@ -215,9 +195,7 @@ export function AdminMenuPanel() {
     "new" | "edit"
   >("new");
   const newImageInputRef = useRef<HTMLInputElement | null>(null);
-  const newImageCameraInputRef = useRef<HTMLInputElement | null>(null);
   const editImageInputRef = useRef<HTMLInputElement | null>(null);
-  const editImageCameraInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!showReorderMode) return;
@@ -635,7 +613,6 @@ export function AdminMenuPanel() {
     if (!newImageFile) return "";
     return URL.createObjectURL(newImageFile);
   }, [newImageFile]);
-  const hasNewImage = Boolean(newImagePreview);
 
   const editImagePreview = useMemo(() => {
     if (!editImageFile) return "";
@@ -644,13 +621,10 @@ export function AdminMenuPanel() {
   const editItemHasSavedImage = editingItem
     ? hasCustomMenuImage(editingItem.immagine)
     : false;
-  const hasEditImage = Boolean(editImagePreview) || editItemHasSavedImage;
-  const editingItemMeta = editingItem?.imageMeta;
 
   const onNewImageChange = async (file: File | null) => {
     setNewImageFile(file);
     setNewImageDragActive(false);
-    setShowMobilePhotoPicker(false);
     if (!file) {
       setNewImageAnalysis(null);
       return;
@@ -667,7 +641,6 @@ export function AdminMenuPanel() {
   const onEditImageChange = async (file: File | null) => {
     setEditImageFile(file);
     setEditImageDragActive(false);
-    setShowEditMobilePhotoPicker(false);
     if (!file) {
       setEditImageAnalysis(null);
       return;
@@ -729,25 +702,6 @@ export function AdminMenuPanel() {
 
     return () => window.clearTimeout(timer);
   }, [dishCreatedToast]);
-
-  // Cambio scheda: apre solo la sezione corrispondente.
-  const [prevNewDishActiveTab, setPrevNewDishActiveTab] =
-    useState(newDishActiveTab);
-  if (prevNewDishActiveTab !== newDishActiveTab) {
-    setPrevNewDishActiveTab(newDishActiveTab);
-    setNewDishIdentityOpen(newDishActiveTab === "identity");
-    setNewDishIngredientsOpen(newDishActiveTab === "ingredients");
-    setNewDishImageOpen(newDishActiveTab === "image");
-  }
-
-  const [prevEditDishActiveTab, setPrevEditDishActiveTab] =
-    useState(editDishActiveTab);
-  if (prevEditDishActiveTab !== editDishActiveTab) {
-    setPrevEditDishActiveTab(editDishActiveTab);
-    setEditDishIdentityOpen(editDishActiveTab === "identity");
-    setEditDishIngredientsOpen(editDishActiveTab === "ingredients");
-    setEditDishImageOpen(editDishActiveTab === "image");
-  }
 
   const ensureCategoryExists = async (name: string) => {
     const normalized = name.trim();
@@ -1097,7 +1051,7 @@ export function AdminMenuPanel() {
     setEditingItemId(item.id);
     setEditItemName(item.nome);
     setEditItemDescription(item.descrizione ?? "");
-    setEditItemPrice(String(item.prezzo));
+    setEditItemPrice(priceToDraft(item.prezzo));
     setEditItemCategory(item.categoria);
     setEditItemSpecial(item.specialita ?? false);
     setEditItemImageFit(item.imageFit ?? DEFAULT_MENU_IMAGE_FIT);
@@ -1110,9 +1064,6 @@ export function AdminMenuPanel() {
     setShowEditIngredientResults(false);
     setEditIngredientSearch("");
     setDraggingEditIngredientId(null);
-    setEditDishActiveTab("identity");
-    setShowEditExtraAllergensPanel(false);
-    setShowEditMobilePhotoPicker(false);
     setEditImageDragActive(false);
     setEditImageFile(null);
     setEditImageAnalysis(null);
@@ -1473,9 +1424,6 @@ export function AdminMenuPanel() {
     if (activeCategory) {
       setNewItemCategory(activeCategory);
     }
-    setNewDishActiveTab("identity");
-    setShowNewExtraAllergensPanel(false);
-    setShowMobilePhotoPicker(false);
     setShowItemModal(true);
   };
 
@@ -1703,134 +1651,107 @@ export function AdminMenuPanel() {
         />
       ) : null}
 
-      {menuSubview === "dishes" ? (
-        <MenuMobileDock
-          activeCategory={activeCategory}
-          openCategoryManager={openCategoryManager}
-          openNewDishModal={openNewDishModal}
-          openReorderModal={openReorderModal}
-          visibleItems={visibleItems}
-        />
-      ) : null}
-
       {showItemModal ? (
-        <MenuNewDishModal
-          addIngredientFromQuery={addIngredientFromQuery}
+        <DishFormModal
+          title="Nuovo piatto"
+          onClose={() => {
+            setNewImageDragActive(false);
+            setShowItemModal(false);
+          }}
+          onSubmit={(event) => void createItem(event)}
+          saving={busy}
+          name={newItemName}
+          setName={setNewItemName}
+          price={newItemPrice}
+          setPrice={setNewItemPrice}
+          category={newItemCategory}
+          setCategory={setNewItemCategory}
+          categories={selectableCategories}
+          description={newItemDescription}
+          setDescription={setNewItemDescription}
+          spiceLevel={newItemSpiceLevel}
+          setSpiceLevel={setNewItemSpiceLevel}
           allergenMap={allergenMap}
-          busy={busy}
-          createItem={createItem}
-          draggingNewIngredientId={draggingNewIngredientId}
-          filteredNewIngredientOptions={filteredNewIngredientOptions}
-          hasNewImage={hasNewImage}
           ingredientMap={ingredientMap}
-          newDetectedAllergenKeys={newDetectedAllergenKeys}
-          newDishActiveTab={newDishActiveTab}
-          newDishIdentityOpen={newDishIdentityOpen}
-          newDishImageOpen={newDishImageOpen}
-          newDishIngredientsOpen={newDishIngredientsOpen}
-          newImageAnalysis={newImageAnalysis}
-          newImageCameraInputRef={newImageCameraInputRef}
-          newImageDragActive={newImageDragActive}
-          newImageInputRef={newImageInputRef}
-          newIngredientExactMatch={newIngredientExactMatch}
-          newIngredientSearch={newIngredientSearch}
-          newItemAllergens={newItemAllergens}
-          newItemCategory={newItemCategory}
-          newItemDescription={newItemDescription}
-          newItemImageFit={newItemImageFit}
-          newItemIngredientIds={newItemIngredientIds}
-          newItemName={newItemName}
-          newItemPrice={newItemPrice}
-          newItemSpiceLevel={newItemSpiceLevel}
-          newSelectableExtraAllergens={newSelectableExtraAllergens}
-          onNewImageChange={onNewImageChange}
-          openQuickCreateIngredient={openQuickCreateIngredient}
-          selectableCategories={selectableCategories}
-          setDraggingNewIngredientId={setDraggingNewIngredientId}
-          setNewDishActiveTab={setNewDishActiveTab}
-          setNewDishIdentityOpen={setNewDishIdentityOpen}
-          setNewDishImageOpen={setNewDishImageOpen}
-          setNewDishIngredientsOpen={setNewDishIngredientsOpen}
-          setNewImageDragActive={setNewImageDragActive}
-          setNewIngredientSearch={setNewIngredientSearch}
-          setNewItemAllergens={setNewItemAllergens}
-          setNewItemCategory={setNewItemCategory}
-          setNewItemDescription={setNewItemDescription}
-          setNewItemImageFit={setNewItemImageFit}
-          setNewItemIngredientIds={setNewItemIngredientIds}
-          setNewItemName={setNewItemName}
-          setNewItemPrice={setNewItemPrice}
-          setNewItemSpiceLevel={setNewItemSpiceLevel}
-          setShowItemModal={setShowItemModal}
-          setShowMobilePhotoPicker={setShowMobilePhotoPicker}
-          setShowNewExtraAllergensPanel={setShowNewExtraAllergensPanel}
-          setShowNewIngredientResults={setShowNewIngredientResults}
-          showMobilePhotoPicker={showMobilePhotoPicker}
-          showNewExtraAllergensPanel={showNewExtraAllergensPanel}
-          showNewIngredientResults={showNewIngredientResults}
+          ingredientIds={newItemIngredientIds}
+          setIngredientIds={setNewItemIngredientIds}
+          ingredientSearch={newIngredientSearch}
+          setIngredientSearch={setNewIngredientSearch}
+          showIngredientResults={showNewIngredientResults}
+          setShowIngredientResults={setShowNewIngredientResults}
+          ingredientOptions={filteredNewIngredientOptions}
+          ingredientExactMatch={newIngredientExactMatch}
+          draggingIngredientId={draggingNewIngredientId}
+          setDraggingIngredientId={setDraggingNewIngredientId}
+          detectedAllergenKeys={newDetectedAllergenKeys}
+          extraAllergens={newItemAllergens}
+          setExtraAllergens={setNewItemAllergens}
+          selectableExtraAllergens={newSelectableExtraAllergens}
+          addIngredientFromQuery={(query) =>
+            addIngredientFromQuery(query, newItemIngredientIds, setNewItemIngredientIds, "new")
+          }
+          quickCreateIngredient={(name) => openQuickCreateIngredient(name, "new")}
+          imageInputRef={newImageInputRef}
+          imageUrl={newImagePreview}
+          imageFit={newItemImageFit}
+          setImageFit={setNewItemImageFit}
+          onImageChange={(file) => void onNewImageChange(file)}
+          imageWarning={newImageAnalysis?.warning}
+          imageDragActive={newImageDragActive}
+          setImageDragActive={setNewImageDragActive}
         />
       ) : null}
 
       {editingItem ? (
-        <MenuEditDishModal
-          addIngredientFromQuery={addIngredientFromQuery}
+        <DishFormModal
+          key={editingItem.id}
+          title="Modifica piatto"
+          onClose={() => {
+            setEditImageDragActive(false);
+            setEditingItemId(null);
+          }}
+          onSubmit={(event) => void saveEditedItem(event)}
+          saving={savingId === editingItem.id}
+          name={editItemName}
+          setName={setEditItemName}
+          price={editItemPrice}
+          setPrice={setEditItemPrice}
+          category={editItemCategory}
+          setCategory={setEditItemCategory}
+          categories={selectableCategories}
+          description={editItemDescription}
+          setDescription={setEditItemDescription}
+          spiceLevel={editItemSpiceLevel}
+          setSpiceLevel={setEditItemSpiceLevel}
+          special={{ value: editItemSpecial, set: setEditItemSpecial }}
           allergenMap={allergenMap}
-          draggingEditIngredientId={draggingEditIngredientId}
-          editDetectedAllergenKeys={editDetectedAllergenKeys}
-          editDishActiveTab={editDishActiveTab}
-          editDishIdentityOpen={editDishIdentityOpen}
-          editDishImageOpen={editDishImageOpen}
-          editDishIngredientsOpen={editDishIngredientsOpen}
-          editImageAnalysis={editImageAnalysis}
-          editImageCameraInputRef={editImageCameraInputRef}
-          editImageDragActive={editImageDragActive}
-          editImageInputRef={editImageInputRef}
-          editImagePreview={editImagePreview}
-          editingItem={editingItem}
-          editingItemMeta={editingItemMeta}
-          editIngredientExactMatch={editIngredientExactMatch}
-          editIngredientSearch={editIngredientSearch}
-          editItemAllergens={editItemAllergens}
-          editItemCategory={editItemCategory}
-          editItemDescription={editItemDescription}
-          editItemImageFit={editItemImageFit}
-          editItemIngredientIds={editItemIngredientIds}
-          editItemName={editItemName}
-          editItemPrice={editItemPrice}
-          editItemSpecial={editItemSpecial}
-          editItemSpiceLevel={editItemSpiceLevel}
-          editSelectableExtraAllergens={editSelectableExtraAllergens}
-          filteredEditIngredientOptions={filteredEditIngredientOptions}
-          hasEditImage={hasEditImage}
           ingredientMap={ingredientMap}
-          onEditImageChange={onEditImageChange}
-          openQuickCreateIngredient={openQuickCreateIngredient}
-          saveEditedItem={saveEditedItem}
-          savingId={savingId}
-          selectableCategories={selectableCategories}
-          setDraggingEditIngredientId={setDraggingEditIngredientId}
-          setEditDishActiveTab={setEditDishActiveTab}
-          setEditDishIdentityOpen={setEditDishIdentityOpen}
-          setEditDishImageOpen={setEditDishImageOpen}
-          setEditDishIngredientsOpen={setEditDishIngredientsOpen}
-          setEditImageDragActive={setEditImageDragActive}
-          setEditingItemId={setEditingItemId}
-          setEditIngredientSearch={setEditIngredientSearch}
-          setEditItemAllergens={setEditItemAllergens}
-          setEditItemCategory={setEditItemCategory}
-          setEditItemDescription={setEditItemDescription}
-          setEditItemImageFit={setEditItemImageFit}
-          setEditItemIngredientIds={setEditItemIngredientIds}
-          setEditItemName={setEditItemName}
-          setEditItemPrice={setEditItemPrice}
-          setEditItemSpecial={setEditItemSpecial}
-          setEditItemSpiceLevel={setEditItemSpiceLevel}
-          setShowEditExtraAllergensPanel={setShowEditExtraAllergensPanel}
-          setShowEditIngredientResults={setShowEditIngredientResults}
-          setShowEditMobilePhotoPicker={setShowEditMobilePhotoPicker}
-          showEditExtraAllergensPanel={showEditExtraAllergensPanel}
-          showEditIngredientResults={showEditIngredientResults}
-          showEditMobilePhotoPicker={showEditMobilePhotoPicker}
+          ingredientIds={editItemIngredientIds}
+          setIngredientIds={setEditItemIngredientIds}
+          ingredientSearch={editIngredientSearch}
+          setIngredientSearch={setEditIngredientSearch}
+          showIngredientResults={showEditIngredientResults}
+          setShowIngredientResults={setShowEditIngredientResults}
+          ingredientOptions={filteredEditIngredientOptions}
+          ingredientExactMatch={editIngredientExactMatch}
+          draggingIngredientId={draggingEditIngredientId}
+          setDraggingIngredientId={setDraggingEditIngredientId}
+          detectedAllergenKeys={editDetectedAllergenKeys}
+          extraAllergens={editItemAllergens}
+          setExtraAllergens={setEditItemAllergens}
+          selectableExtraAllergens={editSelectableExtraAllergens}
+          addIngredientFromQuery={(query) =>
+            addIngredientFromQuery(query, editItemIngredientIds, setEditItemIngredientIds, "edit")
+          }
+          quickCreateIngredient={(name) => openQuickCreateIngredient(name, "edit")}
+          imageInputRef={editImageInputRef}
+          imageUrl={editImagePreview || (editItemHasSavedImage ? editingItem.immagine : "")}
+          imageFit={editItemImageFit}
+          setImageFit={setEditItemImageFit}
+          onImageChange={(file) => void onEditImageChange(file)}
+          imageWarning={editImageAnalysis?.warning}
+          imageDragActive={editImageDragActive}
+          setImageDragActive={setEditImageDragActive}
         />
       ) : null}
 
