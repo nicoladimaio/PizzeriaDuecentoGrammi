@@ -64,6 +64,11 @@ Mostrati nell'anteprima, scelti dall'utente:
   passaggio del mouse o con il fuoco da tastiera (non dopo un clic).
 - Su Prenotazioni il numero da gestire (`reservationsAttentionCount`) in un
   bollino rosso.
+- In fondo, sopra il cerchio, **Vai al sito** (icona con freccia che esce,
+  etichetta "Vai al sito"): porta alla home pubblica `/` nella stessa scheda,
+  senza uscire dall'account (richiesta dell'utente dopo l'anteprima). Se ci
+  sono modifiche non salvate nelle Impostazioni chiede conferma come gli
+  altri cambi.
 - In fondo il cerchio con l'iniziale del nome: apre un riquadro con nome,
   email, riassunto dei permessi ("Tutti i permessi" o l'elenco) e **Esci**.
   Si chiude con un clic fuori o con Esc.
@@ -74,7 +79,7 @@ Mostrati nell'anteprima, scelti dall'utente:
   o a sinistra, cerchio con l'iniziale a destra (stesso riquadro con Esci).
 - Il tasto menu apre da sinistra un pannello largo circa 240px con il segno e
   "Duecento Grammi · Area riservata", le voci con icona, nome e conteggio, e in
-  fondo nome, permessi ed Esci. Fondo scurito dietro; si chiude toccando fuori,
+  fondo Vai al sito, nome, permessi ed Esci. Fondo scurito dietro; si chiude toccando fuori,
   scegliendo una voce o con Esc.
 - La barra azioni del Menu sul telefono (`admin-menu-mobile-dock`: Categoria,
   Nuovo piatto, Riordina) **resta** in basso: sono azioni, non navigazione. Si
