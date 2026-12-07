@@ -140,6 +140,9 @@ export function AdminReservationsPanel({
   );
 
   useEffect(() => {
+    // La vista impostazioni non mostra prenotazioni (e chi ha solo quel
+    // permesso non potrebbe leggerle).
+    if (settingsOnly) return;
     const db = getClientDb();
     const q = query(
       collection(db, "reservations"),
@@ -159,7 +162,7 @@ export function AdminReservationsPanel({
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [settingsOnly]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -971,6 +974,7 @@ export function AdminReservationsPanel({
   // All'apertura del pannello elimina le prenotazioni vecchie (silenziosa:
   // mostra solo eventuali errori del server).
   useEffect(() => {
+    if (settingsOnly) return;
     let ignore = false;
 
     const cleanupOldReservations = async () => {
@@ -1004,7 +1008,7 @@ export function AdminReservationsPanel({
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [settingsOnly]);
 
   const resetManualReservationForm = () => {
     setManualReservationForm({

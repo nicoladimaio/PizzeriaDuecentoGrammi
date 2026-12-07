@@ -3,7 +3,11 @@
 // nell'area riservata: se è passato troppo tempo, all'accesso successivo si
 // esce e va reinserita la password.
 
-import { signOut, type Auth } from "firebase/auth";
+import { signOut, type Auth, type User } from "firebase/auth";
+import {
+  readPermissions,
+  type AdminPermission,
+} from "@/lib/admin-permissions";
 
 export const ADMIN_INACTIVITY_LIMIT_MS = 2 * 60 * 60 * 1000;
 
@@ -50,4 +54,18 @@ export const signOutAdmin = async (auth: Auth) => {
     // ignora
   }
   await signOut(auth);
+};
+
+/** Permessi dell'utente collegato, letti dal token (forceRefresh: dal server). */
+export const getUserPermissions = async (
+  user: User | null,
+  forceRefresh = false,
+): Promise<AdminPermission[]> => {
+  if (!user) return [];
+  try {
+    const result = await user.getIdTokenResult(forceRefresh);
+    return readPermissions(result.claims);
+  } catch {
+    return [];
+  }
 };

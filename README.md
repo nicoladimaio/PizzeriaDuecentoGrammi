@@ -29,7 +29,6 @@ Tutte elencate con commenti in [.env.example](.env.example). In sintesi:
 |---|---|---|
 | Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Pubbliche per natura. |
 | Firebase Admin | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Service account, usato dalle API. |
-| Admin | `NEXT_PUBLIC_ADMIN_EMAILS` | Deve coincidere con la lista in `firestore.rules` e `storage.rules`. |
 | Email | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `OWNER_EMAIL` | |
 | Link email | `RESERVATION_ACTION_SECRET` | Firma HMAC dei link nelle email (accetta/rifiuta proposta, annulla prenotazione). Obbligatoria in produzione. |
 | Promemoria | `CRON_SECRET` | Attiva l'email di promemoria del giorno, inviata ogni mattina da [netlify/functions/reservation-reminders.mts](netlify/functions/reservation-reminders.mts). Se vuota i promemoria sono spenti. |
@@ -82,6 +81,14 @@ Le regole di sicurezza sono in [firestore.rules](firestore.rules) e [storage.rul
 ```bash
 firebase deploy --only firestore:rules,storage
 ```
+
+Prova delle regole sull'emulatore (progetto finto, nessun dato reale): `npm run test:rules`.
+
+## Utenti e permessi dell'area riservata
+
+Ogni account ha nel claim Firebase `perms` i permessi `reservations`, `settings`, `menu`, `users`. Regole, API e pannello leggono solo quelli: nessuna email è scritta nel codice. Gli utenti si gestiscono dalla sezione **Utenti** del pannello (serve il permesso Utenti): il nuovo utente riceve un'email per scegliere la password.
+
+Primo titolare (o per recuperare l'accesso): `npm run admin:bootstrap -- <email> --dry`, poi senza `--dry`.
 
 ## Deploy (Netlify)
 

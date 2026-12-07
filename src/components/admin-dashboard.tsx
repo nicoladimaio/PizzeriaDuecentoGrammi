@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { onAuthStateChanged } from "firebase/auth";
+import { onIdTokenChanged } from "firebase/auth";
 import { collection, onSnapshot } from "firebase/firestore";
 import { getClientDb } from "@/lib/firebase";
 import { getClientAuth } from "@/lib/firebase-auth";
-import { isAllowedAdminEmail } from "@/lib/auth";
 import {
+  hasAnyPermission,
+  type AdminPermission,
+} from "@/lib/admin-permissions";
+import {
+  getUserPermissions,
   isAdminSessionExpired,
   markAdminActivity,
   signOutAdmin,
@@ -18,7 +22,18 @@ import type { SettingsLeaveGuard } from "@/components/admin-reservations/types";
 import type { ReservationSettings, ReservationStatus } from "@/types/reservation";
 import { defaultSettings } from "@/components/admin-reservations/settings";
 
-type AdminSection = "home" | "reservations" | "menu" | "settings";
+type AdminSection = "home" | "reservations" | "menu" | "settings" | "users";
+
+// Permesso che serve per ogni sezione (la home la vedono tutti).
+const SECTION_PERMISSION: Record<Exclude<AdminSection, "home">, AdminPermission> = {
+  reservations: "reservations",
+  settings: "settings",
+  menu: "menu",
+  users: "users",
+};
+
+const canOpenSection = (perms: AdminPermission[], section: AdminSection) =>
+  section === "home" || perms.includes(SECTION_PERMISSION[section]);
 
 type ReservationSummary = {
   date?: unknown;
@@ -33,6 +48,10 @@ type MenuEntrySummary = {
 
 // Ogni quanto controllare, a pagina aperta, se l'admin è inattivo da troppo.
 const INACTIVITY_CHECK_MS = 60 * 1000;
+// Ogni quanto rinnovare il token: così permessi cambiati o account
+// disattivato dal titolare valgono entro pochi minuti anche a pagina aperta.
+const TOKEN_REFRESH_MS = 5 * 60 * 1000;
+const LOGIN_PATH = "/riservato/accesso-200g";
 const todayKey = () => {
   const now = new Date();
   const year = now.getFullYear();
@@ -94,6 +113,17 @@ function AdminNavIcon({ icon }: { icon: AdminSection }) {
     );
   }
 
+  if (icon === "users") {
+    return (
+      <svg {...commonProps}>
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
+        <circle cx="17" cy="9" r="2.4" />
+        <path d="M15.8 14.3c2.3.2 4 1.8 4.7 4.7" />
+      </svg>
+    );
+  }
+
   return (
     <svg {...commonProps}>
       <path d="M15.4 8.6l-.6-1.45-1.5.2-.95-1.15-1.15.95-1.45-.6-.6 1.45-1.5.2.2 1.5-1.15.95.95 1.15-.6 1.45 1.45.6.2 1.5 1.5-.2.95 1.15 1.15-.95 1.45.6.6-1.45 1.5-.2-.2-1.5 1.15-.95-.95-1.15.6-1.45-1.45-.6-.2-1.5Z" />
@@ -110,6 +140,8 @@ export function AdminDashboard({
 }) {
   const router = useRouter();
   const [booting, setBooting] = useState(true);
+  const [perms, setPerms] = useState<AdminPermission[]>([]);
+  const [userName, setUserName] = useState("");
   const [activeSection, setActiveSection] = useState<AdminSection>(
     initialSection ?? "home",
   );
@@ -134,6 +166,11 @@ export function AdminDashboard({
     const auth = getClientAuth();
     let active = true;
 
+    const leave = () => {
+      setBooting(false);
+      router.replace(LOGIN_PATH);
+    };
+
     const resolveCurrentSession = async () => {
       try {
         if (typeof auth.authStateReady === "function") {
@@ -146,39 +183,81 @@ export function AdminDashboard({
       if (!active) return;
 
       const user = auth.currentUser;
-      if (!user || !isAllowedAdminEmail(user.email)) {
-        setBooting(false);
-        router.replace("/riservato/accesso-200g");
+      if (!user) {
+        leave();
         return;
       }
 
       if (isAdminSessionExpired()) {
         await signOutAdmin(auth);
-        router.replace("/riservato/accesso-200g");
+        router.replace(LOGIN_PATH);
+        return;
+      }
+
+      // Token rinnovato dal server: permessi aggiornati, e se l'account è
+      // stato disattivato il rinnovo fallisce e si esce.
+      const currentPerms = await getUserPermissions(user, true);
+      if (!active) return;
+      if (currentPerms.length === 0) {
+        await signOutAdmin(auth);
+        router.replace(LOGIN_PATH);
         return;
       }
 
       markAdminActivity(true);
+      setPerms(currentPerms);
+      // Sezione non (più) permessa, es. dall'URL o permesso tolto: home.
+      setActiveSection((current) =>
+        canOpenSection(currentPerms, current) ? current : "home",
+      );
+      setUserName(user.displayName ?? "");
       setBooting(false);
     };
 
     void resolveCurrentSession();
 
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-      if (!user || !isAllowedAdminEmail(user.email)) {
-        setBooting(false);
-        router.replace("/riservato/accesso-200g");
+    // Scatta a ogni nuovo token (login, rinnovo, uscita): tiene aggiornati
+    // i permessi mostrati.
+    const unsubscribeAuth = onIdTokenChanged(auth, async (user) => {
+      if (!user) {
+        leave();
         return;
       }
-
-      setBooting(false);
+      const currentPerms = await getUserPermissions(user);
+      if (!active) return;
+      if (currentPerms.length === 0) {
+        await signOutAdmin(auth);
+        router.replace(LOGIN_PATH);
+        return;
+      }
+      setPerms(currentPerms);
+      // Sezione non (più) permessa, es. dall'URL o permesso tolto: home.
+      setActiveSection((current) =>
+        canOpenSection(currentPerms, current) ? current : "home",
+      );
+      setUserName(user.displayName ?? "");
     });
+
+    const refreshId = setInterval(() => {
+      const user = auth.currentUser;
+      if (!user) return;
+      user.getIdToken(true).catch(async () => {
+        // Sessione revocata o account disattivato.
+        await signOutAdmin(auth);
+        router.replace(LOGIN_PATH);
+      });
+    }, TOKEN_REFRESH_MS);
 
     return () => {
       active = false;
+      clearInterval(refreshId);
       unsubscribeAuth();
     };
   }, [router]);
+
+  const canReservations = perms.includes("reservations");
+  const canMenu = perms.includes("menu");
+  const canReadSettings = hasAnyPermission(perms, ["reservations", "settings"]);
 
   useEffect(() => {
     if (booting) return;
@@ -190,7 +269,7 @@ export function AdminDashboard({
     const expireIfInactive = () => {
       if (!isAdminSessionExpired()) return false;
       void signOutAdmin(auth).then(() =>
-        router.replace("/riservato/accesso-200g"),
+        router.replace(LOGIN_PATH),
       );
       return true;
     };
@@ -232,6 +311,7 @@ export function AdminDashboard({
   }, [booting, router]);
 
   useEffect(() => {
+    if (!canReservations) return;
     const db = getClientDb();
     const unsubscribe = onSnapshot(
       collection(db, "reservations"),
@@ -246,10 +326,10 @@ export function AdminDashboard({
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [canReservations]);
 
   useEffect(() => {
-    if (booting) return;
+    if (booting || !canReadSettings) return;
 
     let ignore = false;
 
@@ -261,7 +341,7 @@ export function AdminDashboard({
         }
 
         const user = auth.currentUser;
-        if (!user || !isAllowedAdminEmail(user.email)) {
+        if (!user) {
           if (!ignore) {
             setReservationSettings(defaultSettings);
           }
@@ -292,9 +372,10 @@ export function AdminDashboard({
     return () => {
       ignore = true;
     };
-  }, [booting]);
+  }, [booting, canReadSettings]);
 
   useEffect(() => {
+    if (!canMenu) return;
     const db = getClientDb();
     const unsubscribe = onSnapshot(
       collection(db, "menu_items"),
@@ -311,9 +392,10 @@ export function AdminDashboard({
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [canMenu]);
 
   useEffect(() => {
+    if (!canMenu) return;
     const db = getClientDb();
     const unsubscribe = onSnapshot(
       collection(db, "menu_categories"),
@@ -330,9 +412,10 @@ export function AdminDashboard({
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [canMenu]);
 
   useEffect(() => {
+    if (!canMenu) return;
     const db = getClientDb();
     const unsubscribe = onSnapshot(
       collection(db, "menu_ingredients"),
@@ -345,7 +428,7 @@ export function AdminDashboard({
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [canMenu]);
 
   const onLogout = async () => {
     const auth = getClientAuth();
@@ -395,6 +478,7 @@ export function AdminDashboard({
   };
 
   const openSection = (section: AdminSection) => {
+    if (!canOpenSection(perms, section)) return;
     if (activeSection === "settings") {
       attemptLeaveSettings({ nextSection: section });
       return;
@@ -457,24 +541,41 @@ export function AdminDashboard({
     totalCapacity > 0
       ? Math.min((todayGuestsCount / totalCapacity) * 100, 100)
       : 0;
+  const firstName = userName.trim().split(/\s+/)[0] ?? "";
   const topbarTitle =
     activeSection === "home"
-      ? "Ciao Giuseppe"
+      ? firstName
+        ? `Ciao ${firstName}`
+        : "Ciao"
       : activeSection === "reservations"
         ? "Prenotazioni"
         : activeSection === "menu"
           ? "Menù"
-          : "Impostazioni";
+          : activeSection === "users"
+            ? "Utenti"
+            : "Impostazioni";
 
   return (
     <section className="admin-shell">
       <div className="admin-topbar">
         <h2>{topbarTitle}</h2>
-        {activeSection === "home" ? <p>{dashboardDate}</p> : null}
+        {activeSection === "home" ? (
+          <div className="admin-topbar-side">
+            <p>{dashboardDate}</p>
+            <button
+              type="button"
+              className="admin-mini-btn"
+              onClick={() => void onLogout()}
+            >
+              Esci
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {activeSection === "home" ? (
         <div className="admin-home-grid">
+          {canReservations ? (
           <article className="admin-home-card">
             <div className="admin-home-card-head">
               <span className="admin-home-card-icon" aria-hidden>
@@ -522,7 +623,9 @@ export function AdminDashboard({
               Vai alle prenotazioni
             </button>
           </article>
+          ) : null}
 
+          {canMenu ? (
           <article className="admin-home-card">
             <div className="admin-home-card-head">
               <span className="admin-home-card-icon" aria-hidden>
@@ -546,7 +649,9 @@ export function AdminDashboard({
               Apri menu
             </button>
           </article>
+          ) : null}
 
+          {canReadSettings ? (
           <article className="admin-home-card">
             <div className="admin-home-card-head">
               <span className="admin-home-card-icon" aria-hidden>
@@ -566,14 +671,17 @@ export function AdminDashboard({
                 Servizio: {reservationSettings.openTime} - {reservationSettings.closeTime}
               </span>
             </div>
-            <button
-              type="button"
-              className="admin-home-card-action"
-              onClick={() => openSection("settings")}
-            >
-              Apri impostazioni
-            </button>
+            {perms.includes("settings") ? (
+              <button
+                type="button"
+                className="admin-home-card-action"
+                onClick={() => openSection("settings")}
+              >
+                Apri impostazioni
+              </button>
+            ) : null}
           </article>
+          ) : null}
         </div>
       ) : null}
 
@@ -611,6 +719,7 @@ export function AdminDashboard({
             <AdminNavIcon icon="home" />
           </span>
         </button>
+        {canReservations ? (
         <button
           type="button"
           className={
@@ -631,6 +740,8 @@ export function AdminDashboard({
             <AdminNavIcon icon="reservations" />
           </span>
         </button>
+        ) : null}
+        {canMenu ? (
         <button
           type="button"
           className={
@@ -646,6 +757,25 @@ export function AdminDashboard({
             <AdminNavIcon icon="menu" />
           </span>
         </button>
+        ) : null}
+        {perms.includes("users") ? (
+        <button
+          type="button"
+          className={
+            activeSection === "users"
+              ? "admin-bottom-btn active"
+              : "admin-bottom-btn"
+          }
+          onClick={() => openSection("users")}
+          aria-label="Utenti"
+          title="Utenti"
+        >
+          <span className="admin-bottom-symbol" aria-hidden>
+            <AdminNavIcon icon="users" />
+          </span>
+        </button>
+        ) : null}
+        {perms.includes("settings") ? (
         <button
           type="button"
           className={
@@ -661,6 +791,7 @@ export function AdminDashboard({
             <AdminNavIcon icon="settings" />
           </span>
         </button>
+        ) : null}
       </div>
 
       {showUnsavedSettingsModal ? (

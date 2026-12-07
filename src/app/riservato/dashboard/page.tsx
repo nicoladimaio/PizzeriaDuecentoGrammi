@@ -24,7 +24,8 @@ export default async function AdminDashboardPage({
       tabRaw === "home" ||
       tabRaw === "reservations" ||
       tabRaw === "menu" ||
-      tabRaw === "settings"
+      tabRaw === "settings" ||
+      tabRaw === "users"
     )
       ? tabRaw
       : "home";

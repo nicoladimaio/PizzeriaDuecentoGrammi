@@ -4,8 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
 import { getClientAuth } from "@/lib/firebase-auth";
-import { isAllowedAdminEmail } from "@/lib/auth";
 import {
+  getUserPermissions,
   isAdminSessionExpired,
   markAdminActivity,
   signOutAdmin,
@@ -31,7 +31,7 @@ export function AdminLoginForm() {
         if (!active) return;
 
         const user = auth.currentUser;
-        if (user && isAllowedAdminEmail(user.email)) {
+        if (user && (await getUserPermissions(user)).length > 0) {
           if (isAdminSessionExpired()) {
             // Sessione rimasta nel browser ma inattiva da troppo: password.
             await signOutAdmin(auth);
@@ -49,8 +49,12 @@ export function AdminLoginForm() {
 
     void checkExistingSession();
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user && isAllowedAdminEmail(user.email) && !isAdminSessionExpired()) {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (
+        user &&
+        !isAdminSessionExpired() &&
+        (await getUserPermissions(user)).length > 0
+      ) {
         router.replace("/riservato/dashboard");
         return;
       }
@@ -86,16 +90,16 @@ export function AdminLoginForm() {
         email,
         password,
       );
-      const currentEmail = credentials.user.email;
+      // Token rinnovato: contiene i permessi aggiornati dal titolare.
+      const perms = await getUserPermissions(credentials.user, true);
 
-      if (!isAllowedAdminEmail(currentEmail)) {
+      if (perms.length === 0) {
         await signOutAdmin(auth);
-        setError("Accesso negato.");
+        setError("Questo account non ha permessi: chiedi al titolare.");
         setLoading(false);
         return;
       }
 
-      await credentials.user.getIdToken(true);
       window.location.replace("/riservato/dashboard");
     } catch {
       setError("Credenziali non valide.");
@@ -107,7 +111,7 @@ export function AdminLoginForm() {
     <form className="booking-form admin-login-form" onSubmit={onSubmit}>
       <div className="admin-login-fields">
         <label>
-          Email amministratore
+          Email
           <input name="email" type="email" autoComplete="username" required />
         </label>
         <label>
