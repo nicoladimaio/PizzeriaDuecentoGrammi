@@ -33,3 +33,26 @@ sottile, con le icone fini della barra laterale e il nome sotto.
 1. Aprire Chrome e andare su `duecentogrammi…/riservato/accesso-200g`, entrare.
 2. Menu ⋮ in alto a destra › «Aggiungi a schermata Home» (o «Installa app»).
 3. Confermare «Installa»: compare l'icona verde «Pannello 200g».
+
+## Notifiche delle nuove prenotazioni (aggiunta dell'8 dicembre)
+
+Anteprima approvata: https://claude.ai/artifact/XXTa9Ws9vwo5y55GNeu9mj
+
+- Nel cerchio con l'iniziale, per chi ha il permesso Prenotazioni:
+  «Avvisami su questo telefono» (poi «Avvisi attivi su questo telefono ✓»,
+  toccando si tolgono; «bloccati» se l'utente ha negato il permesso, con la
+  spiegazione per sbloccarli in Chrome).
+- Firebase Cloud Messaging, gratuito. Chiave pubblica Web Push in
+  `src/lib/push-config.ts` (sovrascrivibile con `NEXT_PUBLIC_FIREBASE_VAPID_KEY`).
+- Telefono: `src/lib/admin-push-client.ts` registra `public/pannello-sw.js`
+  (scope `/riservato/`), ottiene il token e lo manda a `POST /api/admin/push`;
+  a ogni apertura del pannello il token si rinnova in silenzio.
+- Server: token in `admin_push_tokens` (solo server, le regole Firestore non lo
+  espongono). `sendNewReservationPush` (in `POST /api/reservations`, dopo
+  Telegram) avvisa solo utenti attivi che hanno ancora il permesso; i token non
+  più validi si cancellano; gli errori finiscono nel log senza fermare nulla.
+- Notifica: «Nuova prenotazione» · «Rossi · domani alle 20:30 · 4 persone», con
+  il logo verde; al tocco apre Prenotazioni.
+- Verifica in locale: voce del menu, service worker, notifica simulata (titolo,
+  testo, logo, link), registrazione e permessi dell'API. L'invio vero a Google
+  si prova solo sul sito pubblicato.

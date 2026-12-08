@@ -29,6 +29,7 @@ import { toAppLocale } from "@/lib/reservation-i18n";
 import { buildCancelUrl } from "@/lib/reservation-links";
 import { RESERVATIONS, writeLegacyStatusCopy } from "@/lib/reservation-store";
 import { sendOwnerNewReservationTelegram } from "@/lib/telegram";
+import { sendNewReservationPush } from "@/lib/push-server";
 
 class SlotUnavailableError extends Error {}
 
@@ -240,6 +241,14 @@ export async function POST(request: Request) {
       // La prenotazione resta salvata e l'email al titolare è già partita.
       console.error("Errore invio notifica Telegram", error);
     }
+
+    // Notifica sui telefoni dello staff che l'hanno attivata (non lancia errori).
+    await sendNewReservationPush({
+      customerName: parsed.data.customerName,
+      date: parsed.data.date,
+      time: parsed.data.time,
+      guests: parsed.data.guests,
+    });
 
     return NextResponse.json({
       ok: true,

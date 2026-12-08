@@ -39,7 +39,15 @@ import {
   type AdminSection,
 } from "@/lib/admin-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import {
+  disablePush,
+  enablePush,
+  readPushState,
+  refreshPush,
+  type PushState,
+} from "@/lib/admin-push-client";
 import { AdminNavIcon, AdminUiIcon } from "@/components/admin-nav-icon";
+import { AdminUiIcon as BellIcon } from "@/components/admin-ui-icon";
 import { AdminPageHead } from "@/components/admin-page-head";
 import { AdminProfileMenu } from "@/components/admin-profile-menu";
 import { AdminSidebar } from "@/components/admin-sidebar";
@@ -122,6 +130,8 @@ export function AdminDashboard({
   const [leavingAfterSave, setLeavingAfterSave] = useState(false);
   const [pendingLogout, setPendingLogout] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [pushState, setPushState] = useState<PushState>("unsupported");
+  const [pushMessage, setPushMessage] = useState<string | null>(null);
   const [pendingGoToSite, setPendingGoToSite] = useState(false);
 
   useEffect(() => {
@@ -223,6 +233,36 @@ export function AdminDashboard({
   }, [router]);
 
   const canReservations = perms.includes("reservations");
+
+  // Notifiche sul telefono: stato di questo dispositivo, rinnovo silenzioso.
+  useEffect(() => {
+    if (!canReservations) return;
+    let ignore = false;
+    void readPushState().then((state) => {
+      if (!ignore) setPushState(state);
+      if (state === "on") void refreshPush();
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [canReservations]);
+
+  const togglePush = async () => {
+    setPushMessage(null);
+    if (pushState === "blocked") {
+      setPushMessage("Gli avvisi sono bloccati: in Chrome tocca il lucchetto accanto all'indirizzo › Notifiche › Consenti.");
+      return;
+    }
+    try {
+      const next = pushState === "on" ? await disablePush() : await enablePush();
+      setPushState(next);
+      if (next === "blocked") {
+        setPushMessage("Hai scelto di non ricevere avvisi. Per cambiare: lucchetto accanto all'indirizzo › Notifiche › Consenti.");
+      }
+    } catch (error) {
+      setPushMessage(error instanceof Error ? error.message : "Qualcosa non è andato, riprova.");
+    }
+  };
   const canMenu = perms.includes("menu");
   const canReadSettings = hasAnyPermission(perms, ["reservations", "settings"]);
 
@@ -463,6 +503,21 @@ export function AdminDashboard({
   const topbarTitle = sectionTitle(activeSection, firstName);
   const navItems = visibleNavItems(perms);
   const phone = phoneNav(navItems);
+  const pushItems =
+    canReservations && pushState !== "unsupported"
+      ? [
+          {
+            label:
+              pushState === "on"
+                ? "Avvisi attivi su questo telefono ✓"
+                : pushState === "blocked"
+                  ? "Avvisi bloccati su questo telefono"
+                  : "Avvisami su questo telefono",
+            icon: <BellIcon name="bell" />,
+            onSelect: () => void togglePush(),
+          },
+        ]
+      : [];
   const permsSummary = permissionsSummary(perms);
 
   return (
@@ -479,8 +534,9 @@ export function AdminDashboard({
             name={userName}
             email={userEmail}
             summary={permsSummary}
-            error={logoutError}
+            error={logoutError ?? pushMessage}
             onLogout={requestLogout}
+            extraItems={pushItems}
           />
         }
       />
@@ -496,9 +552,10 @@ export function AdminDashboard({
             name={userName}
             email={userEmail}
             summary={permsSummary}
-            error={logoutError}
+            error={logoutError ?? pushMessage}
             onLogout={requestLogout}
             extraItems={[
+              ...pushItems,
               ...phone.more.map((item) => ({
                 label: item.label,
                 icon: <AdminNavIcon icon={item.section} />,
