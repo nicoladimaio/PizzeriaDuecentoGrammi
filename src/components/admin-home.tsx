@@ -13,6 +13,8 @@ export type AdminSectionIntent = {
   action?: "new";
   tab?: SettingsTab;
   highlight?: string;
+  /** Prenotazioni: giorno da aprire (YYYY-MM-DD). */
+  date?: string;
 };
 
 type Toast = { id: number; message: string; tone: "ok" | "error" };

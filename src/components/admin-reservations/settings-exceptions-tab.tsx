@@ -19,9 +19,18 @@ type SettingsExceptionsTabProps = {
   /** Prenotazioni ancora valide per giorno. */
   reservationsByDate: Map<string, number>;
   applySpecialDays: (dates: string[], action: DayAction, note: string) => void;
+  /** Apre Prenotazioni su quel giorno (assente se l'utente non vede le prenotazioni). */
+  onOpenDay?: (date: string) => void;
 };
 
 const WEEKDAYS = ["L", "M", "M", "G", "V", "S", "D"];
+
+/** La parola sotto il numero, per non dover ricordare i colori. */
+const KIND_WORD: Record<string, string> = {
+  rest: "riposo",
+  closed: "chiuso",
+  extra: "aperto",
+};
 
 const toDate = (key: string) => new Date(`${key}T12:00:00Z`);
 
@@ -65,6 +74,7 @@ export function SettingsExceptionsTab({
   settings,
   reservationsByDate,
   applySpecialDays,
+  onOpenDay,
 }: SettingsExceptionsTabProps) {
   const today = todayKey();
   const thisMonth = today.slice(0, 7);
@@ -142,6 +152,21 @@ export function SettingsExceptionsTab({
 
   const specials = upcomingSpecials(settings, today);
   const selected = selectedDay ? dayActions(selectedDay) : null;
+  const selectedActions: AdminSheetAction[] =
+    selectedDay && selected
+      ? [
+          ...selected.actions,
+          ...(onOpenDay && countIn([selectedDay]) > 0
+            ? [
+                {
+                  label: "Vedi le prenotazioni di quel giorno",
+                  tone: "plain" as const,
+                  onSelect: () => onOpenDay(selectedDay),
+                },
+              ]
+            : []),
+        ]
+      : [];
 
   return (
     <div className="admin-set-groups">
@@ -193,7 +218,7 @@ export function SettingsExceptionsTab({
             const booked = (reservationsByDate.get(day) ?? 0) > 0;
             const classes = [
               "admin-cal-day",
-              `is-${kind}`,
+              past ? "is-past" : `is-${kind}`,
               day === today ? "is-today" : "",
               day === rangeStart ? "is-picked" : "",
               booked ? "is-booked" : "",
@@ -210,6 +235,7 @@ export function SettingsExceptionsTab({
                 onClick={() => onDayTap(day)}
               >
                 {Number(day.slice(8))}
+                {!past && KIND_WORD[kind] ? <small>{KIND_WORD[kind]}</small> : null}
               </button>
             );
           })}
@@ -217,30 +243,36 @@ export function SettingsExceptionsTab({
 
         <ul className="admin-cal-legend">
           <li>
+            <i className="admin-cal-day is-open" aria-hidden /> aperto come sempre
+          </li>
+          <li>
+            <i className="admin-cal-day is-rest" aria-hidden /> riposo settimanale
+          </li>
+          <li>
             <i className="admin-cal-day is-closed" aria-hidden /> chiuso
           </li>
           <li>
-            <i className="admin-cal-day is-extra" aria-hidden /> apertura straordinaria
-          </li>
-          <li>
-            <i className="admin-cal-day is-rest" aria-hidden /> riposo
+            <i className="admin-cal-day is-extra" aria-hidden /> aperto in via straordinaria
           </li>
         </ul>
       </div>
 
+      {rangeStart === null ? (
+        <button
+          type="button"
+          className="btn-secondary admin-cal-range-btn"
+          onClick={() => {
+            setSelectedDay(null);
+            setRangeStart("");
+          }}
+        >
+          Chiudi più giorni (ferie)
+        </button>
+      ) : null}
+
       <section className="admin-set-group">
         <div className="admin-set-group-head">
           <h3>Prossime date speciali</h3>
-          <button
-            type="button"
-            className="admin-link-btn"
-            onClick={() => {
-              setSelectedDay(null);
-              setRangeStart("");
-            }}
-          >
-            Chiudi più giorni
-          </button>
         </div>
         <ul className="admin-list admin-list-card">
           {specials.length === 0 ? (
@@ -296,7 +328,7 @@ export function SettingsExceptionsTab({
               ) : null}
             </>
           }
-          actions={selected.actions}
+          actions={selectedActions}
           onClose={() => setSelectedDay(null)}
         />
       ) : null}

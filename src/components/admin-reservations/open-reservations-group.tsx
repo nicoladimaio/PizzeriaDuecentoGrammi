@@ -76,6 +76,11 @@ export function OpenReservationsGroup({
                   </span>
                   {row.notes?.trim() ? ` · ${row.notes.trim()}` : null}
                 </span>
+                {row.status === "proposed" ? (
+                  <span className="admin-list-sub admin-only-phone admin-wait-text">
+                    Aspetta la risposta del cliente
+                  </span>
+                ) : null}
               </div>
               {row.status === "pending" ? (
                 <span className="admin-pill is-new admin-hide-phone">Nuova</span>
@@ -95,7 +100,7 @@ export function OpenReservationsGroup({
                     }}
                   >
                     <AdminUiIcon name="check" />
-                    <span className="admin-hide-phone">{busy ? "Invio..." : "Accetta"}</span>
+                    <span>{busy ? "Invio..." : "Accetta"}</span>
                   </button>
                 ) : null}
                 <AdminRowMenu

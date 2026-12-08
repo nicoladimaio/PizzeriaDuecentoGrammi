@@ -527,6 +527,7 @@ export function AdminDashboard({
         <AdminReservationsPanel
           highlightedCode={sectionIntent?.highlight ?? highlightedCode}
           initialAction={sectionIntent?.action}
+          initialDate={sectionIntent?.date}
         />
       ) : null}
 
@@ -535,6 +536,11 @@ export function AdminDashboard({
           settingsOnly
           onSettingsLeaveGuardChange={setSettingsLeaveGuard}
           initialTab={sectionIntent?.tab}
+          onOpenDay={
+            canOpenSection(perms, "reservations")
+              ? (date) => openSection("reservations", { date })
+              : undefined
+          }
         />
       ) : null}
       </div>

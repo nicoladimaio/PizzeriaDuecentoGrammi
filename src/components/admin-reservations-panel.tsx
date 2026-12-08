@@ -48,7 +48,7 @@ import {
 import { OpenReservationsGroup } from "@/components/admin-reservations/open-reservations-group";
 import { ConfirmedReservationsGroup } from "@/components/admin-reservations/confirmed-reservations-group";
 import { SettingsGeneralTab } from "@/components/admin-reservations/settings-general-tab";
-import { applyDayAction, setSlotForAllDays, type DayAction } from "@/lib/special-dates";
+import { applyDayAction, dayKind, setSlotForAllDays, type DayAction } from "@/lib/special-dates";
 import { SettingsAvailabilityTab } from "@/components/admin-reservations/settings-availability-tab";
 import { SettingsExceptionsTab } from "@/components/admin-reservations/settings-exceptions-tab";
 import { ReservationDetailModal } from "@/components/admin-reservations/reservation-detail-modal";
@@ -78,6 +78,8 @@ export function AdminReservationsPanel({
   onSettingsLeaveGuardChange,
   initialAction,
   initialTab,
+  initialDate,
+  onOpenDay,
 }: {
   highlightedCode?: string;
   settingsOnly?: boolean;
@@ -85,6 +87,10 @@ export function AdminReservationsPanel({
   /** "new": apre subito la finestra Nuova prenotazione (dalla home). */
   initialAction?: "new";
   initialTab?: SettingsTab;
+  /** Giorno da mostrare subito in Prenotazioni (es. dal calendario delle Date speciali). */
+  initialDate?: string;
+  /** Da Date speciali: apre Prenotazioni su quel giorno. */
+  onOpenDay?: (date: string) => void;
 }) {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<AdminReservationRow[]>([]);
@@ -114,7 +120,7 @@ export function AdminReservationsPanel({
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(
     initialTab ?? "general",
   );
-  const [confirmedSelectedDate, setConfirmedSelectedDate] = useState("");
+  const [confirmedSelectedDate, setConfirmedSelectedDate] = useState(initialDate ?? "");
   const [decisionDialogMode, setDecisionDialogMode] =
     useState<DecisionDialogMode | null>(null);
   const [decisionAvailability, setDecisionAvailability] =
@@ -146,10 +152,14 @@ export function AdminReservationsPanel({
     monthKey(new Date()),
   );
 
+  /**
+   * Le impostazioni leggono le prenotazioni solo per i pallini e gli avvisi
+   * del calendario, e solo se l'utente può vederle (onOpenDay c'è solo allora).
+   */
+  const readsReservations = !settingsOnly || Boolean(onOpenDay);
+
   useEffect(() => {
-    // La vista impostazioni non mostra prenotazioni (e chi ha solo quel
-    // permesso non potrebbe leggerle).
-    if (settingsOnly) return;
+    if (!readsReservations) return;
     const db = getClientDb();
     const q = query(
       collection(db, "reservations"),
@@ -169,7 +179,7 @@ export function AdminReservationsPanel({
     );
 
     return () => unsubscribe();
-  }, [settingsOnly]);
+  }, [readsReservations]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -1214,16 +1224,27 @@ export function AdminReservationsPanel({
     setShowManualReservationModal(true);
   };
 
-  const confirmedDaySubtitle = [
-    parseDateKey(confirmedSelectedDate || todayKey()).toLocaleDateString("it-IT", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    }),
-    `${confirmedSelectedSummary.guestsCount} coperti`,
+  const confirmedDayKey = confirmedSelectedDate || todayKey();
+  const confirmedDayLong = parseDateKey(confirmedDayKey).toLocaleDateString("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const confirmedDayKind = dayKind(confirmedDayKey, settings);
+  /** Perché quel giorno il sito non prende prenotazioni (null se è aperto). */
+  const confirmedClosedReason =
+    confirmedDayKind === "rest"
+      ? "giorno di riposo"
+      : confirmedDayKind === "closed"
+        ? "data speciale"
+        : null;
+  const confirmedDaySummary = [
     confirmedSelectedSummary.reservationsCount === 1
       ? "1 tavolo"
       : `${confirmedSelectedSummary.reservationsCount} tavoli`,
+    confirmedSelectedSummary.guestsCount === 1
+      ? "1 coperto"
+      : `${confirmedSelectedSummary.guestsCount} coperti`,
     ...(isConfirmedSelectedHistoricDay ? ["storico"] : []),
   ].join(" · ");
 
@@ -1253,7 +1274,6 @@ export function AdminReservationsPanel({
       ) : (
         <AdminPageHead
           title="Prenotazioni"
-          subtitle={confirmedDaySubtitle}
           actions={
             <button
               type="button"
@@ -1311,6 +1331,9 @@ export function AdminReservationsPanel({
               confirmedSelectedDate={confirmedSelectedDate}
               confirmedSelectedIndex={confirmedSelectedIndex}
               highlightedCurrentTimeSlot={highlightedCurrentTimeSlot}
+              dayTitle={confirmedDayLong.charAt(0).toUpperCase() + confirmedDayLong.slice(1)}
+              daySummary={confirmedClosedReason && confirmedRowsByTime.length === 0 ? "chiuso" : confirmedDaySummary}
+              closedReason={isConfirmedSelectedPastDay ? null : confirmedClosedReason}
               isConfirmedSelectedPastDay={isConfirmedSelectedPastDay}
               openConfirmedCalendarPicker={openConfirmedCalendarPicker}
               setConfirmedSelectedDate={setConfirmedSelectedDate}
@@ -1348,6 +1371,7 @@ export function AdminReservationsPanel({
                   settings={settings}
                   reservationsByDate={activeReservationsByDate}
                   applySpecialDays={applySpecialDays}
+                  onOpenDay={onOpenDay}
                 />
               ) : null}
 
@@ -1420,10 +1444,10 @@ export function AdminReservationsPanel({
           type="button"
           className="admin-reservation-fab"
           onClick={handleOpenManualReservationModal}
-          aria-label="Aggiungi prenotazione manuale"
-          title="Aggiungi prenotazione"
+          aria-label="Nuova prenotazione"
         >
-          +
+          <AdminUiIcon name="plus" />
+          Nuova
         </button>
       ) : null}
 

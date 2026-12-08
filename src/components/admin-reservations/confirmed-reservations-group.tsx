@@ -11,6 +11,12 @@ type ConfirmedReservationsGroupProps = {
   confirmedSelectedDate: string;
   confirmedSelectedIndex: number;
   highlightedCurrentTimeSlot: string;
+  /** "Martedì 8 dicembre" */
+  dayTitle: string;
+  /** "2 tavoli · 7 coperti" oppure il motivo della chiusura */
+  daySummary: string;
+  /** Il sito non prende prenotazioni quel giorno: "giorno di riposo" o "data speciale". */
+  closedReason: string | null;
   isConfirmedSelectedPastDay: boolean;
   openConfirmedCalendarPicker: () => void;
   setConfirmedSelectedDate: Dispatch<SetStateAction<string>>;
@@ -29,6 +35,9 @@ export function ConfirmedReservationsGroup({
   confirmedSelectedDate,
   confirmedSelectedIndex,
   highlightedCurrentTimeSlot,
+  dayTitle,
+  daySummary,
+  closedReason,
   isConfirmedSelectedPastDay,
   openConfirmedCalendarPicker,
   setConfirmedSelectedDate,
@@ -83,20 +92,32 @@ export function ConfirmedReservationsGroup({
         </button>
       </div>
 
+      <div className="admin-dayhead">
+        <strong>{dayTitle}</strong>
+        <span>{daySummary}</span>
+      </div>
+
       <div className="admin-list-card">
         {confirmedRowsByTime.length === 0 ? (
-          <div className="admin-list-empty">
-            <strong>
-              {isConfirmedSelectedPastDay
-                ? "Nessuna prenotazione registrata in questo giorno."
-                : "Nessuna prenotazione per questo giorno."}
-            </strong>
-            <span>
-              {isConfirmedSelectedPastDay
-                ? " Questo giorno si può solo consultare."
-                : " Puoi aggiungerne una con Nuova."}
-            </span>
-          </div>
+          closedReason ? (
+            <div className="admin-list-empty is-closed-day">
+              <strong>Siamo chiusi ({closedReason}).</strong>
+              <span> Il sito non accetta prenotazioni per questo giorno.</span>
+            </div>
+          ) : (
+            <div className="admin-list-empty">
+              <strong>
+                {isConfirmedSelectedPastDay
+                  ? "Nessuna prenotazione registrata in questo giorno."
+                  : "Nessuna prenotazione per questo giorno."}
+              </strong>
+              <span>
+                {isConfirmedSelectedPastDay
+                  ? " Questo giorno si può solo consultare."
+                  : " Puoi aggiungerne una con «Nuova»."}
+              </span>
+            </div>
+          )
         ) : (
           confirmedRowsByTime.map((group) => {
             const guests = group.rows.reduce(

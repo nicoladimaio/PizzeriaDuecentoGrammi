@@ -9400,3 +9400,157 @@ html:has(.admin-page-main) {
 .topbar-scrolls .lang-menu {
   display: none;
 }
+
+/* --- Colori dei giorni: grigio = riposo, rosso = chiuso, verde = aperto in più --- */
+
+.admin-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  line-height: 1;
+}
+
+.admin-cal-day small {
+  margin-top: 3px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.admin-cal-day.is-past,
+.admin-cal-day:disabled {
+  background: none;
+  color: #c9d0d3;
+  font-weight: 500;
+}
+
+.admin-cal-day.is-rest {
+  background: #e1e6e8;
+  color: #6f7d83;
+}
+
+.admin-cal-day.is-closed {
+  background: #b5452f;
+  color: #fff;
+}
+
+.admin-cal-day.is-extra {
+  background: var(--accent);
+  color: #fff;
+}
+
+.admin-cal-day.is-rest:hover:not(:disabled) {
+  background: #d6dcdf;
+}
+
+.admin-cal-day.is-closed:hover:not(:disabled) {
+  background: #a23c28;
+}
+
+.admin-cal-day.is-extra:hover:not(:disabled) {
+  background: #35625c;
+}
+
+.admin-cal-day.is-picked {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* pallino prenotazioni in alto a destra, così non tocca la parola */
+.admin-cal-day.is-booked::after {
+  top: 5px;
+  right: 6px;
+  bottom: auto;
+  left: auto;
+  opacity: 0.8;
+}
+
+.admin-cal-legend .admin-cal-day {
+  display: inline-block;
+  height: 14px;
+}
+
+.admin-cal-legend .admin-cal-day.is-open {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line, #dfe5e7);
+}
+
+.admin-cal-range-btn {
+  width: 100%;
+  min-height: 46px;
+}
+
+/* Fasce orarie con gli stessi colori */
+.admin-slot-cell {
+  background: #f3d8d1;
+}
+
+.admin-slot-cell.is-rest {
+  background: #e1e6e8;
+}
+
+/* --- Prenotazioni: il giorno scelto --- */
+
+.admin-dayhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.2rem 0.25rem 0.55rem;
+}
+
+.admin-dayhead strong {
+  font-size: 1rem;
+}
+
+.admin-dayhead span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.admin-daybar .admin-segmented-count {
+  background: #d5dcdf;
+  color: #3f5058;
+}
+
+.admin-list-empty.is-closed-day {
+  border-radius: inherit;
+  background: #fbefeb;
+}
+
+.admin-only-phone {
+  display: none;
+}
+
+.admin-wait-text {
+  color: #8a6a1f;
+}
+
+@media (max-width: 767px) {
+  .admin-only-phone {
+    display: inline;
+  }
+
+  .admin-list-sub.admin-only-phone {
+    display: block;
+    white-space: normal;
+  }
+
+  /* Da gestire: il nome va a capo invece di essere tagliato */
+  .admin-res-block .admin-list-title {
+    white-space: normal;
+  }
+}
+
+/* «+ Nuova» con la scritta (solo telefono: sul computer c'è il tasto in alto) */
+.admin-reservation-fab {
+  width: auto;
+  height: 50px;
+  gap: 0.35rem;
+  padding: 0 1.15rem 0 0.95rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
