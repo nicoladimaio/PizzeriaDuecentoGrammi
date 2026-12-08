@@ -9688,3 +9688,107 @@ html:has(.admin-page-main) {
     font-size: 0.9rem;
   }
 }
+
+/* --- Dettaglio prenotazione --- */
+
+.admin-detail {
+  width: min(440px, 96vw);
+  padding: 1.1rem 1.1rem 1rem;
+}
+
+.admin-detail-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  min-width: 0;
+}
+
+.admin-detail-title h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.admin-detail-facts {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-detail-facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.admin-detail-facts svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.admin-detail-notes span {
+  color: #3f5058;
+  font-style: italic;
+}
+
+.admin-detail .admin-contact-row {
+  margin: 0 0 1rem;
+}
+
+.admin-detail .admin-contact-row a {
+  flex: 1;
+  justify-content: center;
+  min-height: 42px;
+}
+
+.admin-detail-proposal {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: #fbf3e0;
+  color: #6b5216;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.admin-detail-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.admin-detail-actions button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.admin-detail-actions svg {
+  width: 18px;
+  height: 18px;
+}
+
+.admin-detail-delete {
+  margin-top: 0.2rem;
+  border: 0;
+  background: none;
+  color: #9f1b12;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-detail-actions .btn-secondary.admin-decision-reject {
+  color: #9f1b12;
+  border-color: rgba(180, 35, 24, 0.3);
+}

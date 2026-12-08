@@ -6,7 +6,17 @@ import type {
 } from "@/components/admin-reservations/types";
 import type { ReservationDoc } from "@/types/reservation";
 import { AdminUiIcon } from "@/components/admin-ui-icon";
+import { todayKey } from "@/components/admin-reservations/dates";
+import { formatFullDay } from "@/lib/admin-format";
 import { telHref, whatsappHref } from "@/lib/phone-links";
+
+type StatusLabel =
+  | "Scaduta"
+  | "Nuova"
+  | "In attesa"
+  | "Confermata"
+  | "Annullata dal cliente"
+  | "Rifiutata";
 
 type ReservationDetailModalProps = {
   deleteReservation: (code: string) => Promise<void>;
@@ -15,24 +25,50 @@ type ReservationDetailModalProps = {
   runDecision: (row: ReservationDoc, action: ActionType) => Promise<void>;
   selectedReservation: AdminReservationRow;
   setSelectedCode: Dispatch<SetStateAction<string | null>>;
-  statusLabel: (row: ReservationDoc) => "Scaduta" | "Nuova" | "In attesa" | "Confermata" | "Annullata dal cliente" | "Rifiutata";
+  statusLabel: (row: ReservationDoc) => StatusLabel;
 };
 
-/** Dettaglio di una prenotazione con le azioni. */
+const PILL: Record<StatusLabel, string> = {
+  Nuova: "is-new",
+  "In attesa": "is-wait",
+  Confermata: "is-ok",
+  Scaduta: "is-muted",
+  "Annullata dal cliente": "is-muted",
+  Rifiutata: "is-muted",
+};
+
+/**
+ * Dettaglio di una prenotazione: chi, quando, quanti, come contattarlo e le
+ * azioni. Le date sono scritte per esteso ("Mercoledì 9 dicembre alle 19:30").
+ */
 export function ReservationDetailModal({
   deleteReservation,
   openDecisionDialog,
   pendingCode,
   runDecision,
-  selectedReservation,
+  selectedReservation: row,
   setSelectedCode,
   statusLabel,
 }: ReservationDetailModalProps) {
+  const today = todayKey();
+  const status = statusLabel(row);
+  const busy = pendingCode === row.code;
+  const confirmed = row.status === "confirmed";
+  const whatsapp = row.phone ? whatsappHref(row.phone) : null;
+  const proposal =
+    row.status === "proposed" && row.proposedDate && row.proposedTime
+      ? `${formatFullDay(row.proposedDate, today).toLowerCase()} alle ${row.proposedTime}`
+      : null;
+  const notes = row.notes?.trim();
+
   return (
-    <div className="admin-modal-backdrop" role="dialog" aria-modal="true">
-      <div className="admin-modal">
+    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label={`Prenotazione di ${row.customerName}`}>
+      <div className="admin-modal admin-detail">
         <div className="admin-modal-head">
-          <h3>Dettaglio prenotazione</h3>
+          <div className="admin-detail-title">
+            <h3>{row.customerName}</h3>
+            <span className={`admin-pill ${PILL[status]}`}>{status}</span>
+          </div>
           <button
             type="button"
             className="btn-secondary admin-modal-btn"
@@ -42,22 +78,47 @@ export function ReservationDetailModal({
           </button>
         </div>
 
-        <p>
-          <strong>Cliente:</strong> {selectedReservation.customerName}
-        </p>
-        <p>
-          <strong>Telefono:</strong> {selectedReservation.phone || "-"}
-        </p>
-        {selectedReservation.phone ? (
+        <ul className="admin-detail-facts">
+          <li>
+            <AdminUiIcon name="calendar" />
+            <span>
+              {formatFullDay(row.date, today)} alle <strong>{row.time}</strong>
+            </span>
+          </li>
+          <li>
+            <AdminUiIcon name="people" />
+            <span>{row.guests === 1 ? "1 persona" : `${row.guests} persone`}</span>
+          </li>
+          {row.phone ? (
+            <li>
+              <AdminUiIcon name="phone" />
+              <span>{row.phone}</span>
+            </li>
+          ) : null}
+          {notes ? (
+            <li className="admin-detail-notes">
+              <AdminUiIcon name="menu" />
+              <span>{notes}</span>
+            </li>
+          ) : null}
+          {confirmed && row.arrived ? (
+            <li>
+              <AdminUiIcon name="check" />
+              <span>Arrivato</span>
+            </li>
+          ) : null}
+        </ul>
+
+        {row.phone ? (
           <div className="admin-contact-row">
-            <a className="btn-secondary admin-btn-sm" href={telHref(selectedReservation.phone)}>
+            <a className="btn-secondary admin-btn-sm" href={telHref(row.phone)}>
               <AdminUiIcon name="phone" />
               Chiama
             </a>
-            {whatsappHref(selectedReservation.phone) ? (
+            {whatsapp ? (
               <a
                 className="btn-secondary admin-btn-sm"
-                href={whatsappHref(selectedReservation.phone) ?? undefined}
+                href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -67,104 +128,69 @@ export function ReservationDetailModal({
             ) : null}
           </div>
         ) : null}
-        <p>
-          <strong>Data/Ora richieste:</strong> {selectedReservation.date}{" "}
-          alle {selectedReservation.time}
-        </p>
-        <p>
-          <strong>Persone:</strong> {selectedReservation.guests}
-        </p>
-        <p>
-          <strong>Stato:</strong> {statusLabel(selectedReservation)}
-        </p>
-        <p>
-          <strong>Arrivo cliente:</strong>{" "}
-          {selectedReservation.arrived ? "Presente" : "Non presente"}
-        </p>
-        {selectedReservation.status === "proposed" &&
-        selectedReservation.proposedDate &&
-        selectedReservation.proposedTime ? (
-          <p>
-            <strong>Proposta attuale:</strong>{" "}
-            {selectedReservation.proposedDate} alle{" "}
-            {selectedReservation.proposedTime}
+
+        {proposal ? (
+          <p className="admin-detail-proposal">
+            Hai proposto <strong>{proposal}</strong>: aspetta la risposta del cliente.
           </p>
         ) : null}
-        <p>
-          <strong>Note:</strong> {selectedReservation.notes || "-"}
-        </p>
 
-        {(() => {
-          const isBusy = pendingCode === selectedReservation.code;
-          const isConfirmedReservation =
-            selectedReservation.status === "confirmed";
-
-          return (
-            <div className="booking-form" style={{ marginTop: "0.7rem" }}>
-              {!isConfirmedReservation ? (
-                <div className="two-cols admin-decision-actions">
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    disabled={isBusy}
-                    onClick={() =>
-                      void runDecision(selectedReservation, "confirmed")
-                    }
-                  >
-                    Conferma
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary admin-modal-btn admin-decision-reject"
-                    disabled={isBusy}
-                    onClick={() =>
-                      openDecisionDialog("rejected", selectedReservation)
-                    }
-                  >
-                    Rifiuta
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-secondary admin-modal-btn admin-decision-reject"
-                  disabled={isBusy}
-                  onClick={() =>
-                    openDecisionDialog("rejected", selectedReservation)
+        <div className="admin-detail-actions">
+          {confirmed ? (
+            <button
+              type="button"
+              className="btn-secondary admin-decision-reject"
+              disabled={busy}
+              onClick={() => openDecisionDialog("rejected", row)}
+            >
+              Annulla prenotazione
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={busy}
+                onClick={() => void runDecision(row, "confirmed")}
+              >
+                <AdminUiIcon name="check" />
+                {busy ? "Invio..." : "Accetta"}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={busy}
+                onClick={() => openDecisionDialog("proposed", row)}
+              >
+                Proponi un altro orario
+              </button>
+              <button
+                type="button"
+                className="btn-secondary admin-decision-reject"
+                disabled={busy}
+                onClick={() => openDecisionDialog("rejected", row)}
+              >
+                Rifiuta
+              </button>
+              <button
+                type="button"
+                className="admin-detail-delete"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Eliminare la prenotazione di ${row.customerName}? Non si può annullare.`,
+                    )
+                  ) {
+                    void deleteReservation(row.code);
                   }
-                >
-                  Annulla prenotazione
-                </button>
-              )}
-
-              {!isConfirmedReservation ? (
-                <button
-                  type="button"
-                  className="btn-secondary admin-modal-btn admin-decision-propose"
-                  disabled={isBusy}
-                  onClick={() =>
-                    openDecisionDialog("proposed", selectedReservation)
-                  }
-                >
-                  Proponi nuovo orario
-                </button>
-              ) : null}
-
-              {!isConfirmedReservation ? (
-                <button
-                  type="button"
-                  className="btn-secondary admin-modal-btn admin-decision-reject"
-                  disabled={isBusy}
-                  onClick={() =>
-                    void deleteReservation(selectedReservation.code)
-                  }
-                >
-                  Elimina prenotazione
-                </button>
-              ) : null}
-            </div>
-          );
-        })()}
+                }}
+              >
+                Elimina prenotazione
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

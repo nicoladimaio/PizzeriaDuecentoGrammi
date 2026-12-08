@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   formatDayLabel,
+  formatFullDay,
   formatLongDate,
   formatPrice,
 } from "../src/lib/admin-format.ts";
@@ -30,4 +31,9 @@ test("formatLongDate scrive la data per esteso", () => {
 test("formatPrice usa la virgola e il simbolo dell'euro", () => {
   assert.equal(formatPrice(3.5), "3,50 €");
   assert.equal(formatPrice(12), "12,00 €");
+});
+
+test("formatFullDay: giorno per esteso, anno solo se diverso", () => {
+  assert.equal(formatFullDay("2026-12-09", "2026-12-08"), "Mercoledì 9 dicembre");
+  assert.equal(formatFullDay("2027-01-01", "2026-12-08"), "Venerdì 1 gennaio 2027");
 });

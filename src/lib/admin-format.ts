@@ -41,6 +41,16 @@ export const formatDayLabel = (dateKey: string, today: string): string => {
   return year === parts(today).year ? label : `${label} ${year}`;
 };
 
+const WEEKDAYS_LONG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+
+/** "Mercoledì 9 dicembre" (+ anno se diverso da quello di oggi). */
+export const formatFullDay = (dateKey: string, today: string): string => {
+  const { year, month, day, weekday } = parts(dateKey);
+  const name = WEEKDAYS_LONG[weekday];
+  const label = `${name[0].toUpperCase()}${name.slice(1)} ${day} ${MONTHS_LONG[month - 1]}`;
+  return year === parts(today).year ? label : `${label} ${year}`;
+};
+
 /** "gio 24 dicembre 2026". */
 export const formatLongDate = (dateKey: string): string => {
   const { year, month, day, weekday } = parts(dateKey);
