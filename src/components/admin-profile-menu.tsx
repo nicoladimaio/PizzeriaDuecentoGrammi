@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AdminChangePassword } from "@/components/admin-change-password";
 import { AdminUiIcon } from "@/components/admin-nav-icon";
@@ -13,6 +13,8 @@ type AdminProfileMenuProps = {
   error: string | null;
   /** sidebar: il riquadro si apre a destra della barra; topbar: sotto, allineato a destra. */
   placement: "sidebar" | "topbar";
+  /** Voci in più in cima (sul telefono: Utenti, Vai al sito). */
+  extraItems?: { label: string; icon: ReactNode; onSelect: () => void }[];
 };
 
 /** Cerchio con l'iniziale: apre chi sei, i tuoi permessi ed Esci. */
@@ -23,6 +25,7 @@ export function AdminProfileMenu({
   onLogout,
   error,
   placement,
+  extraItems = [],
 }: AdminProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
@@ -65,6 +68,20 @@ export function AdminProfileMenu({
           {name ? <span>{email}</span> : null}
           <span>{summary}</span>
           {error ? <p className="error-text">{error}</p> : null}
+          {extraItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className="admin-profile-logout admin-profile-password"
+              onClick={() => {
+                setOpen(false);
+                item.onSelect();
+              }}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          ))}
           <button
             type="button"
             className="admin-profile-logout admin-profile-password"

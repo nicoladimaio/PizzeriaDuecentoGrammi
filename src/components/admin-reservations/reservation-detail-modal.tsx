@@ -5,6 +5,8 @@ import type {
   DecisionDialogMode,
 } from "@/components/admin-reservations/types";
 import type { ReservationDoc } from "@/types/reservation";
+import { AdminUiIcon } from "@/components/admin-ui-icon";
+import { telHref, whatsappHref } from "@/lib/phone-links";
 
 type ReservationDetailModalProps = {
   deleteReservation: (code: string) => Promise<void>;
@@ -46,6 +48,25 @@ export function ReservationDetailModal({
         <p>
           <strong>Telefono:</strong> {selectedReservation.phone || "-"}
         </p>
+        {selectedReservation.phone ? (
+          <div className="admin-contact-row">
+            <a className="btn-secondary admin-btn-sm" href={telHref(selectedReservation.phone)}>
+              <AdminUiIcon name="phone" />
+              Chiama
+            </a>
+            {whatsappHref(selectedReservation.phone) ? (
+              <a
+                className="btn-secondary admin-btn-sm"
+                href={whatsappHref(selectedReservation.phone) ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <AdminUiIcon name="chat" />
+                WhatsApp
+              </a>
+            ) : null}
+          </div>
+        ) : null}
         <p>
           <strong>Data/Ora richieste:</strong> {selectedReservation.date}{" "}
           alle {selectedReservation.time}

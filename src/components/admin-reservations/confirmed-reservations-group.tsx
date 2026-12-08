@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { AdminSegmented } from "@/components/admin-segmented";
 import { AdminUiIcon } from "@/components/admin-ui-icon";
 import type { AdminReservationRow } from "@/components/admin-reservations/types";
+import { telHref } from "@/lib/phone-links";
 
 type ConfirmedReservationsGroupProps = {
   arrivedPendingCode: string | null;
@@ -23,8 +24,6 @@ type ConfirmedReservationsGroupProps = {
   setSelectedCode: Dispatch<SetStateAction<string | null>>;
   toggleReservationArrived: (row: AdminReservationRow) => Promise<void>;
 };
-
-const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 /** Prenotazioni confermate del giorno scelto, raggruppate per orario. */
 export function ConfirmedReservationsGroup({

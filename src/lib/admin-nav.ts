@@ -42,3 +42,15 @@ export const sectionTitle = (section: AdminSection, firstName: string): string =
   if (section === "home") return firstName ? `Ciao ${firstName}` : "Ciao";
   return NAV.find((item) => item.section === section)?.label ?? "";
 };
+
+/**
+ * Telefono: le sezioni di lavoro vanno nella barra in basso, Utenti nel cerchio
+ * con l'iniziale. Se resta solo la Home la barra non serve (tabs vuoto).
+ */
+export const phoneNav = (
+  items: readonly AdminNavItem[],
+): { tabs: AdminNavItem[]; more: AdminNavItem[] } => {
+  const tabs = items.filter((item) => item.section !== "users");
+  const more = items.filter((item) => item.section === "users");
+  return { tabs: tabs.length > 1 ? tabs : [], more };
+};

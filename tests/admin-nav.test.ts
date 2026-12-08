@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   canOpenSection,
   permissionsSummary,
+  phoneNav,
   sectionTitle,
   visibleNavItems,
 } from "../src/lib/admin-nav.ts";
@@ -46,4 +47,24 @@ test("titolo della sezione", () => {
   assert.equal(sectionTitle("home", ""), "Ciao");
   assert.equal(sectionTitle("menu", "x"), "Menu");
   assert.equal(sectionTitle("settings", "x"), "Impostazioni");
+});
+
+test("phoneNav: in basso le sezioni di lavoro, Utenti nel cerchio con l'iniziale", () => {
+  const all = phoneNav(visibleNavItems(ALL));
+  assert.deepEqual(all.tabs.map((item) => item.section), ["home", "reservations", "menu", "settings"]);
+  assert.deepEqual(all.more.map((item) => item.section), ["users"]);
+});
+
+test("phoneNav: chi vede solo le prenotazioni ha Home e Prenotazioni", () => {
+  const sala = phoneNav(visibleNavItems(["reservations"]));
+  assert.deepEqual(sala.tabs.map((item) => item.section), ["home", "reservations"]);
+  assert.deepEqual(sala.more, []);
+});
+
+test("phoneNav: con la sola Home non serve la barra", () => {
+  const none = phoneNav(visibleNavItems([]));
+  assert.deepEqual(none.tabs, []);
+  const onlyUsers = phoneNav(visibleNavItems(["users"]));
+  assert.deepEqual(onlyUsers.tabs, []);
+  assert.deepEqual(onlyUsers.more.map((item) => item.section), ["users"]);
 });

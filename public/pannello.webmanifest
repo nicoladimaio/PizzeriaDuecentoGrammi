@@ -1,0 +1,18 @@
+{
+  "id": "/riservato/dashboard",
+  "name": "Pannello Duecento Grammi",
+  "short_name": "Pannello 200g",
+  "description": "Prenotazioni, menu e impostazioni della pizzeria.",
+  "lang": "it",
+  "start_url": "/riservato/dashboard",
+  "scope": "/riservato/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f7",
+  "theme_color": "#f4f7f7",
+  "icons": [
+    { "src": "/assets/pannello-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/pannello-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/pannello-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -9554,3 +9554,137 @@ html:has(.admin-page-main) {
   font-size: 0.95rem;
   font-weight: 800;
 }
+
+/* --- Telefono: barra delle sezioni in basso, bianca e sottile --- */
+
+.admin-mobile-top .admin-mark {
+  margin-left: 4px;
+  width: 20px;
+  height: 30px;
+}
+
+.admin-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+}
+
+.admin-tabbar-item {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #7d8a90;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-tabbar-item[aria-current="page"] {
+  color: var(--accent);
+}
+
+.admin-tabbar-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.admin-tabbar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+}
+
+.admin-tabbar-item[aria-current="page"] .admin-tabbar-icon {
+  background: #e3efed;
+}
+
+.admin-tabbar-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.admin-tabbar-icon .admin-rail-badge {
+  top: -5px;
+  right: -2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+@media (max-width: 767px) {
+  /* spazio in fondo alla pagina e cose fisse sopra la barra */
+  .admin-shell:has(.admin-tabbar) {
+    --admin-tabbar-space: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .admin-shell:has(.admin-tabbar) .admin-content {
+    padding-bottom: var(--admin-tabbar-space);
+  }
+
+  .admin-shell:has(.admin-tabbar) .admin-reservation-fab {
+    bottom: calc(var(--admin-tabbar-space) + 12px);
+  }
+
+  .admin-shell:has(.admin-tabbar) .admin-settings-toast,
+  .admin-shell:has(.admin-tabbar) .admin-toast,
+  .admin-shell:has(.admin-tabbar) .admin-action-toast {
+    bottom: calc(var(--admin-tabbar-space) + 10px);
+  }
+}
+
+/* Chiama / WhatsApp nei dettagli della prenotazione */
+.admin-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -0.2rem 0 0.8rem;
+}
+
+.admin-contact-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+}
+
+.admin-contact-row svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Telefono: prenotazioni un po' più grandi, da leggere al volo in sala */
+@media (max-width: 767px) {
+  .admin-reservations-card .admin-list-title {
+    font-size: 1.05rem;
+  }
+
+  .admin-reservations-card .admin-list-sub {
+    font-size: 0.92rem;
+  }
+
+  .admin-reservations-card .admin-when b {
+    font-size: 0.95rem;
+  }
+
+  .admin-reservations-card .admin-when small {
+    font-size: 0.9rem;
+  }
+}

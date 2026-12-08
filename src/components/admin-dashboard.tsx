@@ -34,10 +34,12 @@ import {
   canOpenSection,
   permissionsSummary,
   sectionTitle,
+  phoneNav,
   visibleNavItems,
   type AdminSection,
 } from "@/lib/admin-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import { AdminNavIcon, AdminUiIcon } from "@/components/admin-nav-icon";
 import { AdminPageHead } from "@/components/admin-page-head";
 import { AdminProfileMenu } from "@/components/admin-profile-menu";
 import { AdminSidebar } from "@/components/admin-sidebar";
@@ -460,6 +462,7 @@ export function AdminDashboard({
   const firstName = userName.trim().split(/\s+/)[0] ?? "";
   const topbarTitle = sectionTitle(activeSection, firstName);
   const navItems = visibleNavItems(perms);
+  const phone = phoneNav(navItems);
   const permsSummary = permissionsSummary(perms);
 
   return (
@@ -482,15 +485,11 @@ export function AdminDashboard({
         }
       />
       <AdminMobileNav
-        items={navItems}
+        tabs={phone.tabs}
         active={activeSection}
         attentionCount={reservationsAttentionCount}
         onOpen={openSection}
-        onGoToSite={requestGoToSite}
-        onLogout={requestLogout}
         title={topbarTitle}
-        name={userName || userEmail}
-        summary={permsSummary}
         profile={
           <AdminProfileMenu
             placement="topbar"
@@ -499,6 +498,14 @@ export function AdminDashboard({
             summary={permsSummary}
             error={logoutError}
             onLogout={requestLogout}
+            extraItems={[
+              ...phone.more.map((item) => ({
+                label: item.label,
+                icon: <AdminNavIcon icon={item.section} />,
+                onSelect: () => openSection(item.section),
+              })),
+              { label: "Vai al sito", icon: <AdminUiIcon name="site" />, onSelect: requestGoToSite },
+            ]}
           />
         }
       />
