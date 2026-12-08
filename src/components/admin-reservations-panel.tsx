@@ -26,7 +26,6 @@ import {
   buildSettingsSnapshot,
 } from "@/components/admin-reservations/settings";
 import {
-  proposalDatesPageSize,
   TOTAL_SEATS_FALLBACK,
   HISTORY_RETENTION_DAYS,
   actionLoadingLabel,
@@ -48,6 +47,7 @@ import {
 import { OpenReservationsGroup } from "@/components/admin-reservations/open-reservations-group";
 import { ConfirmedReservationsGroup } from "@/components/admin-reservations/confirmed-reservations-group";
 import { SettingsGeneralTab } from "@/components/admin-reservations/settings-general-tab";
+import { seatsTaken } from "@/lib/booking-picker";
 import { applyDayAction, dayKind, setSlotForAllDays, type DayAction } from "@/lib/special-dates";
 import { SettingsAvailabilityTab } from "@/components/admin-reservations/settings-availability-tab";
 import { SettingsExceptionsTab } from "@/components/admin-reservations/settings-exceptions-tab";
@@ -539,28 +539,6 @@ export function AdminReservationsPanel({
       ? selected
       : availableProposalDays[0];
   }, [availableProposalDays, drafts, selectedReservation]);
-
-  const currentProposalDateIndex = useMemo(() => {
-    if (!currentProposalDate) return 0;
-    const idx = availableProposalDays.indexOf(currentProposalDate);
-    return idx < 0 ? 0 : idx;
-  }, [availableProposalDays, currentProposalDate]);
-
-  const currentProposalPageStart = useMemo(
-    () =>
-      Math.floor(currentProposalDateIndex / proposalDatesPageSize) *
-      proposalDatesPageSize,
-    [currentProposalDateIndex],
-  );
-
-  const pagedProposalDays = useMemo(
-    () =>
-      availableProposalDays.slice(
-        currentProposalPageStart,
-        currentProposalPageStart + proposalDatesPageSize,
-      ),
-    [availableProposalDays, currentProposalPageStart],
-  );
 
   // Ferie e aperture straordinarie passate tolte dalle impostazioni.
   const [prevSpecialDates, setPrevSpecialDates] = useState<{
@@ -1411,14 +1389,12 @@ export function AdminReservationsPanel({
           availableProposalDays={availableProposalDays}
           closeDecisionDialog={closeDecisionDialog}
           currentProposalDate={currentProposalDate}
-          currentProposalPageStart={currentProposalPageStart}
           decisionAvailability={decisionAvailability}
           decisionDialogMode={decisionDialogMode}
           decisionError={decisionError}
           decisionLoading={decisionLoading}
           drafts={drafts}
           onDraftChange={onDraftChange}
-          pagedProposalDays={pagedProposalDays}
           pendingCode={pendingCode}
           runDecision={runDecision}
           selectedReservation={selectedReservation}
@@ -1433,6 +1409,8 @@ export function AdminReservationsPanel({
           manualReservationMaxDate={manualReservationMaxDate}
           manualReservationSaving={manualReservationSaving}
           manualTimeOptions={manualTimeOptions}
+          seatsTakenAt={(date, time) => seatsTaken(rows, date, time)}
+          capacityPerSlot={settings.capacityPerSlot}
           setManualReservationForm={setManualReservationForm}
           setShowManualReservationModal={setShowManualReservationModal}
           submitManualReservation={submitManualReservation}

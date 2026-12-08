@@ -9792,3 +9792,212 @@ html:has(.admin-page-main) {
   color: #9f1b12;
   border-color: rgba(180, 35, 24, 0.3);
 }
+
+/* --- Finestre con giorno/ora (nuova prenotazione, proponi): foglio con tasto in fondo --- */
+
+.admin-form-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 96vw);
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-form-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1rem 1rem 0.4rem 1.1rem;
+}
+
+.admin-form-sheet-head h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.admin-form-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 1.1rem 0.8rem;
+}
+
+.admin-form-sheet-foot {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1.1rem calc(0.9rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+.admin-form-sheet-foot button {
+  min-height: 48px;
+}
+
+.admin-form-sheet-intro {
+  margin: 0 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.admin-pick-label {
+  display: block;
+  margin: 0.9rem 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.admin-chip-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -1.1rem;
+  padding: 0 1.1rem 2px;
+}
+
+.admin-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-pick-chip {
+  flex: none;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin-pick-chip small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.admin-pick-chip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.admin-pick-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.admin-pick-chip[aria-pressed="true"] small {
+  color: #d7ebe7;
+}
+
+.admin-pick-chip.is-full,
+.admin-pick-chip:disabled {
+  color: #c3cbce;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.admin-time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.admin-time-grid .admin-pick-chip {
+  min-width: 0;
+}
+
+.admin-pick-date {
+  width: 100%;
+  margin-top: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+}
+
+.admin-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-stepper button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-stepper button:disabled {
+  color: #c3cbce;
+  cursor: default;
+}
+
+.admin-stepper output {
+  min-width: 2.2rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.admin-pick-field {
+  display: block;
+}
+
+.admin-pick-field input,
+.admin-pick-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.admin-pick-more {
+  margin-top: 0.9rem;
+}
+
+.admin-form-sheet-foot .admin-danger-btn {
+  border: 0;
+  background: #b5452f;
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .admin-form-sheet-backdrop {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .admin-form-sheet {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+  }
+}

@@ -3,7 +3,6 @@ import type { ReservationDoc } from "@/types/reservation";
 import type { AdminReservationRow } from "@/components/admin-reservations/types";
 import type { ActionType } from "@/components/admin-reservations/types";
 
-export const proposalDatesPageSize = 8;
 
 export const TOTAL_SEATS_FALLBACK = 80;
 
