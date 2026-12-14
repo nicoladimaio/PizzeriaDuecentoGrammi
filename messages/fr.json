@@ -144,7 +144,8 @@
     },
     "legalLinksAria": "Informations légales",
     "privacy": "Confidentialité",
-    "terms": "Conditions de réservation"
+    "terms": "Conditions de réservation",
+    "festiveSubtitle": "Pendant les fêtes, les tables partent vite : réservez à l'avance."
   },
   "BookingConfirmed": {
     "kicker": "Merci",
@@ -152,7 +153,8 @@
     "text": "Nous avons enregistré votre demande. Vous allez recevoir tout de suite un e-mail avec les détails de la réservation, puis notre réponse dès que possible. Pensez à vérifier vos spams !",
     "home": "RETOUR À L'ACCUEIL",
     "newBooking": "NOUVELLE RÉSERVATION",
-    "legal": "Informations légales : <privacy>Confidentialité</privacy> et <terms>Conditions de réservation</terms>."
+    "legal": "Informations légales : <privacy>Confidentialité</privacy> et <terms>Conditions de réservation</terms>.",
+    "festiveWish": "Joyeuses fêtes !"
   },
   "Reservation": {
     "dateAtTime": "{date} à {time}",
@@ -207,7 +209,8 @@
         "intro": "merci d'avoir dîné hier chez Duecento Grammi ! Si vous avez apprécié, un avis sur Google nous aiderait beaucoup : cela ne prend que quelques secondes.",
         "button": "Laisser un avis",
         "footnote": "Vous recevez cet e-mail une seule fois parce que vous avez réservé chez nous. Nous ne vous écrirons pas pour autre chose."
-      }
+      },
+      "festiveWish": "À bientôt, et joyeuses fêtes !"
     },
     "page": {
       "invalidLinkTitle": "Lien expiré ou non valide",
@@ -249,10 +252,16 @@
     "discoverMenu": "Découvrir le menu",
     "contacts": "Adresse et contacts",
     "hours": "Horaires",
+    "specialDates": "Prochaines dates spéciales",
     "callForHours": "Appelez-nous pour les horaires",
     "follow": "Suivez-nous",
     "previous": "Plat précédent",
     "next": "Plat suivant",
-    "empty": "Aucun plat à la une pour le moment."
+    "empty": "Aucun plat à la une pour le moment.",
+    "festiveTagline": "Joyeuses fêtes de la part de Duecento Grammi",
+    "festiveHoursTitle": "Horaires des fêtes",
+    "festiveHoursBook": "Réserver pour les fêtes",
+    "festiveClosed": "Fermé",
+    "festiveOpen": "Ouvert"
   }
 }

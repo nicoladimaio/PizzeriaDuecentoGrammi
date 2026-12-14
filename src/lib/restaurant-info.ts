@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { tolerateBuildErrors } from "@/lib/build-safe";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { parseFestiveHoursState } from "@/lib/festive-season";
 import {
   CLOSING_AFTER_LAST_BOOKING_MINUTES,
   formatMinutes,
@@ -40,6 +41,23 @@ const getCachedOpeningHours = unstable_cache(
 
 export const getOpeningHours = () =>
   tolerateBuildErrors(getCachedOpeningHours, "orari");
+
+// Scelta fatta nel pannello sugli orari delle feste (promemoria di dicembre):
+// il riquadro in home compare solo se la stagione in corso è confermata.
+const getCachedFestiveHoursState = unstable_cache(
+  async () => {
+    const snap = await getAdminDb()
+      .collection("reservation_settings")
+      .doc("default")
+      .get();
+    return parseFestiveHoursState(snap.data()?.festiveHours);
+  },
+  ["festive-hours"],
+  { tags: [SETTINGS_CACHE_TAG], revalidate: 600 },
+);
+
+export const getFestiveHoursState = () =>
+  tolerateBuildErrors(getCachedFestiveHoursState, "orari delle feste");
 
 const SCHEMA_DAYS = [
   "Sunday",

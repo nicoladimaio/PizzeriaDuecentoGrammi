@@ -2,17 +2,24 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HomeHeroVideo } from "@/components/home-hero-video";
+import { FestiveHours } from "@/components/festive-hours";
+import { FestiveSnow } from "@/components/festive-snow";
 import { HomeFeaturedStrip } from "@/components/home-featured-strip";
 import { OpeningStatus } from "@/components/opening-status";
 import { serializeJsonLd } from "@/lib/menu-structured-data";
 import {
   describeClosedDays,
-  describeUpcomingExceptions,
   describeWorkingDays,
   formatMinutes,
+  listUpcomingExceptions,
 } from "@/lib/opening-hours";
+import { pickFestiveExceptions } from "@/lib/festive-season";
 import { getFeaturedDishes } from "@/lib/public-menu";
-import { buildRestaurantJsonLd, getOpeningHours } from "@/lib/restaurant-info";
+import {
+  buildRestaurantJsonLd,
+  getFestiveHoursState,
+  getOpeningHours,
+} from "@/lib/restaurant-info";
 import { getRomeNow } from "@/lib/rome-time";
 import { buildPageMetadata } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
@@ -44,14 +51,25 @@ export default async function HomePage({ params }: PageProps) {
   setRequestLocale(locale);
   const t = await getTranslations("Home");
 
-  const [featured, hours] = await Promise.all([
+  const [featured, hours, festiveState] = await Promise.all([
     getFeaturedDishes(locale),
     getOpeningHours(),
+    getFestiveHoursState(),
   ]);
+  const today = getRomeNow().dateKey;
   const featuredDishes = featured ?? [];
   const closedDays = hours ? describeClosedDays(hours.workingDays, locale) : "";
+  // Prossimo mese, al massimo 5 righe: il piè di pagina resta corto.
   const exceptions = hours
-    ? describeUpcomingExceptions(hours, getRomeNow().dateKey, 14, locale)
+    ? listUpcomingExceptions(hours, today, 30, locale).slice(0, 5)
+    : [];
+  const festiveDays = hours
+    ? pickFestiveExceptions(
+        today,
+        festiveState,
+        hours.holidays,
+        hours.specialOpenings,
+      )
     : [];
 
   return (
@@ -68,6 +86,7 @@ export default async function HomePage({ params }: PageProps) {
           poster="/assets/video_homepage_poster.jpg"
         />
         <div className="hero-overlay" />
+        <FestiveSnow />
         <div className="container hero-content hero-content-home">
           <Image
             src="/assets/Centro.png"
@@ -80,7 +99,8 @@ export default async function HomePage({ params }: PageProps) {
             className="home-brand-logo-reveal"
           />
           <p className="home-tagline">
-            {t("tagline")}
+            <span className="festive-hide">{t("tagline")}</span>
+            <span className="festive-only">{t("festiveTagline")}</span>
           </p>
           <div className="hero-actions home-cta-row">
             <Link href="/menu" className="btn-primary home-cta home-cta-menu">
@@ -98,6 +118,16 @@ export default async function HomePage({ params }: PageProps) {
 
       <section className="home-signature-section">
         <div className="container">
+          <FestiveHours
+            days={festiveDays}
+            locale={locale}
+            labels={{
+              title: t("festiveHoursTitle"),
+              book: t("festiveHoursBook"),
+              closed: t("festiveClosed"),
+              open: t("festiveOpen"),
+            }}
+          />
           <div className="home-section-head">
             <h2>{t("signatures")}</h2>
           </div>
@@ -177,11 +207,26 @@ export default async function HomePage({ params }: PageProps) {
                   {closedDays ? (
                     <span className="home-footer-closed">{closedDays}</span>
                   ) : null}
-                  {exceptions.map((text) => (
-                    <span key={text} className="home-footer-exception">
-                      {text}
+                  {exceptions.length > 0 ? (
+                    <span className="home-footer-special">
+                      <span className="home-footer-special-title">
+                        {t("specialDates")}
+                      </span>
+                      {exceptions.map((item) => (
+                        <span
+                          key={item.start}
+                          className={`home-footer-special-row is-${item.kind}`}
+                        >
+                          <span>{item.label}</span>
+                          <b>
+                            {item.kind === "closed"
+                              ? t("festiveClosed")
+                              : t("festiveOpen")}
+                          </b>
+                        </span>
+                      ))}
                     </span>
-                  ))}
+                  ) : null}
                 </span>
               ) : (
                 <a href="tel:+390823833221">{t("callForHours")}</a>

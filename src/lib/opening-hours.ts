@@ -28,20 +28,6 @@ const DAY_LONG = [
   "venerdì",
   "sabato",
 ];
-const MONTHS = [
-  "gennaio",
-  "febbraio",
-  "marzo",
-  "aprile",
-  "maggio",
-  "giugno",
-  "luglio",
-  "agosto",
-  "settembre",
-  "ottobre",
-  "novembre",
-  "dicembre",
-];
 /** Da lunedì a domenica, l'ordine in cui si leggono gli orari. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -52,8 +38,6 @@ const PHRASES: Record<
   {
     closedOne: (day: string) => string;
     closedMany: (days: string[], list: (items: string[]) => string) => string;
-    closures: string;
-    openings: string;
     openNow: string;
     opensAt: (time: string) => string;
     closedToday: string;
@@ -62,8 +46,6 @@ const PHRASES: Record<
   en: {
     closedOne: (day) => `Closed on ${day}`,
     closedMany: (days, list) => `Closed on ${list(days)}`,
-    closures: "Closed",
-    openings: "Special opening",
     openNow: "Open now",
     opensAt: (time) => `Open tonight from ${time}`,
     closedToday: "Closed today",
@@ -71,8 +53,6 @@ const PHRASES: Record<
   fr: {
     closedOne: (day) => `Fermé le ${day}`,
     closedMany: (days, list) => `Fermé ${list(days.map((day) => `le ${day}`))}`,
-    closures: "Fermé",
-    openings: "Ouverture exceptionnelle",
     openNow: "Ouvert maintenant",
     opensAt: (time) => `Ouvert ce soir dès ${time}`,
     closedToday: "Fermé aujourd'hui",
@@ -80,8 +60,6 @@ const PHRASES: Record<
   es: {
     closedOne: (day) => `Cerrado los ${pluralEs(day)}`,
     closedMany: (days, list) => `Cerrado los ${list(days.map(pluralEs))}`,
-    closures: "Cerrado",
-    openings: "Apertura especial",
     openNow: "Abierto ahora",
     opensAt: (time) => `Abierto esta noche desde las ${time}`,
     closedToday: "Hoy cerrado",
@@ -89,8 +67,6 @@ const PHRASES: Record<
   de: {
     closedOne: (day) => `${day} Ruhetag`,
     closedMany: (days, list) => `${list(days)} Ruhetag`,
-    closures: "Geschlossen",
-    openings: "Sonderöffnung",
     openNow: "Jetzt geöffnet",
     opensAt: (time) => `Heute ab ${time} Uhr geöffnet`,
     closedToday: "Heute geschlossen",
@@ -115,20 +91,6 @@ const listOf = (locale: string) => (items: string[]) =>
 const dateKeyToUtc = (dateKey: string) => {
   const [year, month, day] = dateKey.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day));
-};
-
-/** Intervallo di date nella lingua, con spazi normali al posto di quelli sottili. */
-const formatDateRange = ([start, end]: [string, string], locale: string) => {
-  const format = new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
-  const text =
-    start === end
-      ? format.format(dateKeyToUtc(start))
-      : format.formatRange(dateKeyToUtc(start), dateKeyToUtc(end));
-  return text.replace(/[\u2009\u202f]/g, " ");
 };
 
 export const formatMinutes = (minutes: number): string => {
@@ -194,17 +156,6 @@ export const describeClosedDays = (
   return `${capitalize(list)} chiusi`;
 };
 
-const dayAndMonth = (dateKey: string) => {
-  const [, month, day] = dateKey.split("-").map(Number);
-  return { day, month: MONTHS[month - 1] };
-};
-
-/** Davanti a 1, 8 e 11 si elide: "l'8", "dall'11" (ma "il 3", "dal 3"). */
-const elides = (day: number) => day === 1 || day === 8 || day === 11;
-const theDay = (day: number) => (elides(day) ? `l'${day}` : `il ${day}`);
-const fromDay = (day: number) =>
-  elides(day) ? `dall'${day}` : `dal ${day}`;
-
 /** Raggruppa date consecutive: ["2026-08-11", "2026-08-12"] → [[inizio, fine]]. */
 const toRanges = (dateKeys: string[]): Array<[string, string]> => {
   const sorted = [...new Set(dateKeys)].sort();
@@ -220,51 +171,69 @@ const toRanges = (dateKeys: string[]): Array<[string, string]> => {
   return ranges;
 };
 
-const describeRange = ([start, end]: [string, string]) => {
-  const from = dayAndMonth(start);
-  const to = dayAndMonth(end);
-  if (start === end) return `${theDay(from.day)} ${from.month}`;
-  if (from.month === to.month) {
-    return `${fromDay(from.day)} al ${to.day} ${to.month}`;
+export type UpcomingException = {
+  /** Primo giorno del gruppo, utile come chiave. */
+  start: string;
+  kind: "closed" | "open";
+  /** "lun 21 dic", "24–25 dic", "31 dic – 1 gen". */
+  label: string;
+};
+
+/** Data breve nella lingua: un giorno con il nome ("lun 21 dic"), più giorni senza. */
+const formatShortRange = ([start, end]: [string, string], locale: string) => {
+  const dayMonth = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  let text: string;
+  if (start === end) {
+    text = new Intl.DateTimeFormat(locale, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(dateKeyToUtc(start));
+  } else if (start.slice(0, 4) === end.slice(0, 4)) {
+    text = dayMonth.formatRange(dateKeyToUtc(start), dateKeyToUtc(end));
+  } else {
+    // A cavallo d'anno Intl aggiunge l'anno: lo evitiamo.
+    text = `${dayMonth.format(dateKeyToUtc(start))} – ${dayMonth.format(dateKeyToUtc(end))}`;
   }
-  return `${fromDay(from.day)} ${from.month} al ${to.day} ${to.month}`;
+  return text.replace(/[\u2009\u202f]/g, " ");
 };
 
 /**
- * Avvisi per le prossime settimane: ferie/chiusure e aperture straordinarie
+ * Prossime date speciali, in ordine di data: chiusure e aperture straordinarie
  * che iniziano entro `withinDays` giorni (o sono già in corso).
  */
-export const describeUpcomingExceptions = (
+export const listUpcomingExceptions = (
   hours: OpeningHours,
   todayKey: string,
   withinDays = 14,
   locale = "it",
-): string[] => {
+): UpcomingException[] => {
   const horizon = addDaysToDateKey(todayKey, withinDays);
-  const phrases = phrasesFor(locale);
-  const closedText = (range: [string, string]) =>
-    phrases
-      ? `${phrases.closures}: ${formatDateRange(range, locale)}`
-      : `Chiusi ${describeRange(range)}`;
-  const openText = (range: [string, string]) =>
-    phrases
-      ? `${phrases.openings}: ${formatDateRange(range, locale)}`
-      : `Aperti straordinariamente ${describeRange(range)}`;
   const relevant = ([start, end]: [string, string]) =>
     end >= todayKey && start <= horizon;
+  const toItems = (dates: string[], kind: UpcomingException["kind"]) =>
+    toRanges(dates)
+      .filter(relevant)
+      .map((range) => ({
+        start: range[0],
+        kind,
+        label: formatShortRange(range, locale),
+      }));
 
-  const closures = toRanges(hours.holidays)
-    .filter(relevant)
-    .map(closedText);
-  const openings = toRanges(
-    hours.specialOpenings.filter(
-      (date) => !hours.workingDays.includes(getWeekdayOfDateKey(date)),
+  return [
+    ...toItems(hours.holidays, "closed"),
+    ...toItems(
+      hours.specialOpenings.filter(
+        (date) => !hours.workingDays.includes(getWeekdayOfDateKey(date)),
+      ),
+      "open",
     ),
-  )
-    .filter(relevant)
-    .map(openText);
-
-  return [...closures, ...openings];
+  ].sort((a, b) => a.start.localeCompare(b.start));
 };
 
 /** Il locale apre in questa data? (giorno lavorativo non in ferie, o apertura straordinaria) */

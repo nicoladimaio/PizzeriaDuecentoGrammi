@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 import type { AppLocale } from "@/i18n/routing";
+import { isFestiveDate } from "@/lib/festive-season";
+import { getRomeNow } from "@/lib/rome-time";
 import {
   PIZZERIA_PHONE,
   formatWhen,
@@ -211,6 +213,10 @@ const buildCustomerEmail = ({
   const t = getReservationTranslator(locale);
   const greeting = t("email.greeting", { name: customerName });
   const contact = t("contact", { phone: PIZZERIA_PHONE });
+  // Dall'8 dicembre al 6 gennaio: auguri sotto i contatti.
+  const festiveWish = isFestiveDate(getRomeNow().dateKey)
+    ? t("email.festiveWish")
+    : null;
 
   const html = wrapEmailLayout(
     title,
@@ -238,6 +244,11 @@ const buildCustomerEmail = ({
     }
     <p style="margin:20px 0 0;font-size:13px;line-height:1.55;color:#4a5d68;">${escapeHtml(contact)}</p>
     ${
+      festiveWish
+        ? `<p style="margin:10px 0 0;font-size:14px;line-height:1.55;font-weight:700;color:#8e1c2c;">${escapeHtml(festiveWish)}</p>`
+        : ""
+    }
+    ${
       footnote
         ? `<p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#7a8a93;">${escapeHtml(footnote)}</p>`
         : ""
@@ -260,6 +271,7 @@ const buildCustomerEmail = ({
       : []),
     "",
     contact,
+    ...(festiveWish ? [festiveWish] : []),
     ...(footnote ? ["", footnote] : []),
   ].join("\n");
 

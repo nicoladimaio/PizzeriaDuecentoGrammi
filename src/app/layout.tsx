@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
+import { buildFestiveScript } from "@/lib/festive-season";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
 
 const headingFont = Playfair_Display({
@@ -81,7 +82,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="it">
+    // suppressHydrationWarning: lo script del tema natalizio aggiunge
+    // data-festive a <html> prima che React prenda la pagina.
+    <html lang="it" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: buildFestiveScript(process.env.NODE_ENV !== "production"),
+          }}
+        />
+      </head>
       <body
         className={`${headingFont.variable} ${displayFont.variable} ${bodyFont.variable}`}
       >

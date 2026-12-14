@@ -8,6 +8,7 @@ import {
   TURNSTILE_SITE_KEY,
   TurnstileWidget,
 } from "@/components/turnstile-widget";
+import { isFestiveDay } from "@/lib/festive-season";
 import { useRouter } from "@/i18n/navigation";
 import {
   BOOKING_TERMS_PATH,
@@ -485,7 +486,10 @@ export function ReservationForm() {
           {t("title")}
         </h2>
       </div>
-      <p className="section-subtitle">{t("subtitle")}</p>
+      <p className="section-subtitle">
+        <span className="festive-hide">{t("subtitle")}</span>
+        <span className="festive-only">{t("festiveSubtitle")}</span>
+      </p>
 
       <form className="booking-form" onSubmit={onSubmit}>
         <div
@@ -680,11 +684,10 @@ export function ReservationForm() {
                       <button
                         key={cell.date}
                         type="button"
-                        className={
-                          isSelected
-                            ? "booking-calendar-day active"
-                            : "booking-calendar-day"
-                        }
+                        className={`booking-calendar-day${isSelected ? " active" : ""}${
+                          // Puntino rosso nei giorni di festa (solo col tema acceso).
+                          isFestiveDay(cell.date) ? " is-festive-day" : ""
+                        }`}
                         disabled={disabled}
                         onClick={() => {
                           setSelectedDate(cell.date);

@@ -4826,12 +4826,41 @@ p {
   color: #f0b8a8;
 }
 
-.home-footer-exception {
-  justify-self: start;
-  padding: 0.15rem 0.45rem;
-  border-radius: 6px;
-  background: rgba(240, 184, 168, 0.14);
-  color: #ffd9cd;
+/* Prossime date speciali: una riga per data, in ordine, stato a destra. */
+.home-footer-special {
+  display: grid;
+  gap: 0.22rem;
+  margin-top: 0.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  max-width: 17rem;
+}
+
+.home-footer-special-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(201, 214, 218, 0.8);
+}
+
+.home-footer-special-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+
+.home-footer-special-row b {
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+.home-footer-special-row.is-closed b {
+  color: #f0b8a8;
+}
+
+.home-footer-special-row.is-open b {
+  color: #9be3b0;
 }
 
 .home-footer-line-icon {
@@ -10000,4 +10029,324 @@ html:has(.admin-page-main) {
     max-height: 92vh;
     border-radius: 20px 20px 0 0;
   }
+}
+
+/* --- Tema natalizio ---
+   Attivo dall'8 dicembre al 6 gennaio quando <html> ha data-festive (lo mette
+   lo script nel layout radice, solo sulle pagine pubbliche). Fuori periodo
+   nessuna di queste regole si applica. */
+
+:root {
+  --festive-red: #c22f44;
+  --festive-red-deep: #8e1c2c;
+  --festive-gold: #d9b46a;
+  --festive-hat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M4 23C5 12 13 4 23 4c6 0 10 3 12 8l-3.6 1.6C30 11 28 10 26 10.6 27.4 14 28 18.5 28 23z' fill='%23c22f44'/%3E%3Cpath d='M26 10.6C27.4 14 28 18.5 28 23h-7c0-5 1.5-9.6 5-12.4z' fill='%238e1c2c' fill-opacity='.45'/%3E%3Crect x='2' y='21' width='28' height='8.5' rx='4.25' fill='%23f4f6f7' stroke='%23b9c4c8' stroke-width='1.1'/%3E%3Ccircle cx='34' cy='14' r='4.6' fill='%23f4f6f7' stroke='%23b9c4c8' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* Testi alternativi: .festive-only si vede solo nel periodo, .festive-hide fuori. */
+html:not([data-festive]) .festive-only,
+html[data-festive] .festive-hide {
+  display: none !important;
+}
+
+/* Rosso bacca su pulsanti principali e scelte attive */
+html[data-festive] .btn-primary:not(:disabled),
+html[data-festive] .btn-primary.home-cta-menu,
+html[data-festive] .booking-step .btn-primary:not(:disabled),
+html[data-festive] .booking-review-actions .btn-primary:not(:disabled) {
+  background: linear-gradient(130deg, var(--festive-red), var(--festive-red-deep));
+  border-color: rgba(142, 28, 44, 0.6);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(142, 28, 44, 0.26);
+}
+
+html[data-festive] .btn-primary.home-cta-menu {
+  border-color: rgba(217, 180, 106, 0.55);
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-festive] .btn-primary.home-cta-menu:hover {
+  background: linear-gradient(130deg, #cc3a4f, #9a2232);
+  border-color: rgba(217, 180, 106, 0.85);
+}
+
+html[data-festive] .booking-guest-square.active,
+html[data-festive] .booking-calendar-day.active,
+html[data-festive] .booking-time-pill.active,
+html[data-festive] .booking-day-pill.active,
+html[data-festive] .booking-chip.active,
+html[data-festive] .booking-month-pill.active,
+html[data-festive] .qr-filter-chip.active {
+  background: var(--festive-red);
+  border-color: var(--festive-red);
+  color: #fff;
+}
+
+html[data-festive] .qr-category-chip.active {
+  background: linear-gradient(130deg, var(--festive-red), var(--festive-red-deep));
+  border-color: rgba(142, 28, 44, 0.6);
+  box-shadow: 0 8px 18px rgba(142, 28, 44, 0.25);
+}
+
+/* Home: neve leggera sopra il video (sotto logo e pulsanti) */
+.festive-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.festive-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  will-change: transform;
+  animation: festiveFall linear infinite;
+}
+
+@keyframes festiveFall {
+  to {
+    transform: translate3d(var(--drift), 105svh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-flake {
+    animation: none;
+    top: var(--rest);
+  }
+}
+
+/* Cappello di Babbo Natale sulla prima lettera dei titoli */
+html[data-festive] .qr-brand-title,
+html[data-festive] .reservation-card-head .section-title {
+  position: relative;
+}
+
+html[data-festive] .qr-brand-title::before,
+html[data-festive] .reservation-card-head .section-title::before {
+  content: "";
+  position: absolute;
+  background: var(--festive-hat) no-repeat center / contain;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+html[data-festive] .qr-brand-title::before {
+  width: 18px;
+  height: 14px;
+  left: -6px;
+  top: -9px;
+}
+
+html[data-festive] .reservation-card-head .section-title::before {
+  width: 1.3em;
+  height: 1.02em;
+  left: -0.5em;
+  top: -0.68em;
+}
+
+/* Menu: fiocchi fermi e chiarissimi nella barra in alto */
+html[data-festive] .qr-topbar-wrap {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='52' viewBox='0 0 72 52'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='.9'%3E%3Cg stroke='%23c22f44' stroke-opacity='.13' transform='translate(14 15)'%3E%3Cpath d='M0-4.5v9M-3.9-2.25l7.8 4.5M-3.9 2.25l7.8-4.5M-1.2-4.5 0-3.3l1.2-1.2M-1.2 4.5 0 3.3l1.2 1.2'/%3E%3C/g%3E%3Cg stroke='%233f6f6b' stroke-opacity='.16' transform='translate(50 37) scale(.7)'%3E%3Cpath d='M0-4.5v9M-3.9-2.25l7.8 4.5M-3.9 2.25l7.8-4.5M-1.2-4.5 0-3.3l1.2-1.2M-1.2 4.5 0 3.3l1.2 1.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 52px;
+}
+
+/* Prenotazioni: puntino rosso sotto i giorni di festa */
+html[data-festive] .booking-calendar-day.is-festive-day {
+  position: relative;
+}
+
+html[data-festive] .booking-calendar-day.is-festive-day::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--festive-red);
+}
+
+html[data-festive] .booking-calendar-day.is-festive-day.active::after {
+  background: #fff;
+}
+
+/* Pagina «Richiesta inviata»: ghirlanda di lucine ferme */
+.festive-garland {
+  display: block;
+  width: min(240px, 70%);
+  height: 26px;
+  margin: 0 auto 0.2rem;
+}
+
+.festive-wish {
+  color: var(--festive-red-deep);
+  font-weight: 700;
+}
+
+/* Home: «Orari delle feste» a foglietti da calendario (solo dopo la conferma
+   nel pannello). Sul telefono la fila scorre di lato. */
+.festive-hours {
+  margin: 0 0 2.2rem;
+}
+
+.festive-hours-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.festive-hours-head h2 {
+  margin: 0;
+  font-family: var(--font-heading), serif;
+  font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+  color: #1d3640;
+}
+
+.festive-hours-head a {
+  color: var(--festive-red-deep);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.festive-hours-head a:hover {
+  text-decoration: underline;
+}
+
+.festive-hours-days {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0 0 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.festive-hours-days li {
+  flex: 0 0 auto;
+  width: 5.6rem;
+  scroll-snap-align: start;
+  display: grid;
+  justify-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(36, 56, 66, 0.14);
+  text-align: center;
+}
+
+.festive-tile-month {
+  justify-self: stretch;
+  padding: 0.28rem 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #3f6f6b;
+}
+
+.festive-hours-days .is-closed .festive-tile-month {
+  background: var(--festive-red);
+}
+
+.festive-hours-days b {
+  padding-top: 0.45rem;
+  font-family: var(--font-heading), serif;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #1f2a31;
+}
+
+.festive-tile-weekday {
+  font-size: 0.78rem;
+  color: #5d6b73;
+}
+
+.festive-tile-status {
+  padding: 0.25rem 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #2b514e;
+}
+
+.festive-hours-days .is-closed .festive-tile-status {
+  color: var(--festive-red-deep);
+}
+
+/* Da computer le tessere stanno tutte in riga: titolo e tessere centrati. */
+@media (min-width: 760px) {
+  .festive-hours-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Margini automatici invece di justify-content: con tante tessere
+     la fila scorre ancora dalla prima. */
+  .festive-hours-days li:first-child {
+    margin-left: auto;
+  }
+
+  .festive-hours-days li:last-child {
+    margin-right: auto;
+  }
+}
+
+/* Pannello: promemoria di dicembre sugli orari delle feste (home) */
+.admin-festive-card {
+  margin-bottom: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid rgba(194, 47, 68, 0.3);
+  border-radius: 16px;
+  background: #fbeef0;
+}
+
+.admin-festive-card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.admin-festive-card p {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #4f5d65;
+}
+
+.admin-festive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.admin-festive-error {
+  color: #b42318 !important;
+  font-weight: 600;
+}
+
+.admin-festive-card.is-done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #eef5f4;
+  border-color: rgba(63, 111, 107, 0.3);
+}
+
+.admin-festive-card.is-done p {
+  margin: 0;
+  color: var(--ink);
 }

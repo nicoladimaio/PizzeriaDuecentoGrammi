@@ -144,7 +144,8 @@
     },
     "legalLinksAria": "Legal information",
     "privacy": "Privacy",
-    "terms": "Booking terms"
+    "terms": "Booking terms",
+    "festiveSubtitle": "Tables go fast over the holidays: book early."
   },
   "BookingConfirmed": {
     "kicker": "Thank you",
@@ -152,7 +153,8 @@
     "text": "We have received your request. You will get an email with your booking details right away, followed by our reply as soon as possible. Please check your spam folder too!",
     "home": "BACK TO HOME",
     "newBooking": "NEW BOOKING",
-    "legal": "Legal information: <privacy>Privacy</privacy> and <terms>Booking terms</terms>."
+    "legal": "Legal information: <privacy>Privacy</privacy> and <terms>Booking terms</terms>.",
+    "festiveWish": "Happy holidays!"
   },
   "Reservation": {
     "dateAtTime": "{date} at {time}",
@@ -207,7 +209,8 @@
         "intro": "thank you for dining at Duecento Grammi yesterday! If you enjoyed it, a review on Google would help us a lot: it only takes a few seconds.",
         "button": "Leave a review",
         "footnote": "You are receiving this email only once because you booked a table with us. We will not write to you about anything else."
-      }
+      },
+      "festiveWish": "See you soon, and happy holidays!"
     },
     "page": {
       "invalidLinkTitle": "Link expired or not valid",
@@ -249,10 +252,16 @@
     "discoverMenu": "Discover the menu",
     "contacts": "Address and contacts",
     "hours": "Opening hours",
+    "specialDates": "Upcoming special dates",
     "callForHours": "Call us for opening hours",
     "follow": "Follow us",
     "previous": "Previous dish",
     "next": "Next dish",
-    "empty": "No featured dishes at the moment."
+    "empty": "No featured dishes at the moment.",
+    "festiveTagline": "Happy holidays from Duecento Grammi",
+    "festiveHoursTitle": "Holiday opening hours",
+    "festiveHoursBook": "Book for the holidays",
+    "festiveClosed": "Closed",
+    "festiveOpen": "Open"
   }
 }

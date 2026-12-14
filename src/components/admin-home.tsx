@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AdminFestiveReminder } from "@/components/admin-festive-reminder";
 import { AdminUiIcon } from "@/components/admin-ui-icon";
 import type { SettingsTab } from "@/components/admin-reservations/types";
 import { formatDayLabel } from "@/lib/admin-format";
@@ -76,9 +77,17 @@ export function AdminHome({
 
   const { pending, tonight, guestsTonight } = summary;
 
+  // Dicembre: promemoria sugli orari delle feste per chi gestisce gli orari.
+  const festiveReminder = canSettings ? (
+    <AdminFestiveReminder
+      onOpenExceptions={() => onOpen("settings", { tab: "exceptions" })}
+    />
+  ) : null;
+
   if (!canReservations) {
     return (
       <div className="admin-home">
+        {festiveReminder}
         <div className="admin-quick admin-home-sections">
           {canMenu ? (
             <button type="button" onClick={() => onOpen("menu")}>
@@ -99,6 +108,7 @@ export function AdminHome({
 
   return (
     <div className="admin-home">
+      {festiveReminder}
       <div className="admin-home-cols">
         <section
           className="admin-list-card"

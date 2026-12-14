@@ -144,7 +144,8 @@
     },
     "legalLinksAria": "Informazioni legali",
     "privacy": "Privacy",
-    "terms": "Termini di prenotazione"
+    "terms": "Termini di prenotazione",
+    "festiveSubtitle": "Per le feste i tavoli vanno via presto: prenota per tempo."
   },
   "BookingConfirmed": {
     "kicker": "Grazie",
@@ -152,7 +153,8 @@
     "text": "Abbiamo registrato la tua richiesta. Riceverai subito una email con i dettagli della prenotazione e una successiva comunicazione di risposta appena possibile. Controlla anche nello spam!",
     "home": "TORNA ALLA HOME",
     "newBooking": "NUOVA PRENOTAZIONE",
-    "legal": "Informazioni legali: <privacy>Privacy</privacy> e <terms>Termini di prenotazione</terms>."
+    "legal": "Informazioni legali: <privacy>Privacy</privacy> e <terms>Termini di prenotazione</terms>.",
+    "festiveWish": "Buone feste!"
   },
   "Reservation": {
     "dateAtTime": "{date} alle {time}",
@@ -207,7 +209,8 @@
         "intro": "grazie per aver cenato ieri da Duecento Grammi! Se ti è piaciuto, ci aiuteresti molto lasciando una recensione su Google: bastano pochi secondi.",
         "button": "Lascia una recensione",
         "footnote": "Ricevi questa email una sola volta perché hai prenotato da noi. Non ti scriveremo per altro."
-      }
+      },
+      "festiveWish": "A presto, e buone feste!"
     },
     "page": {
       "invalidLinkTitle": "Link scaduto o non valido",
@@ -249,10 +252,16 @@
     "discoverMenu": "Scopri il menu",
     "contacts": "Indirizzo e contatti",
     "hours": "Orari",
+    "specialDates": "Prossime date speciali",
     "callForHours": "Chiamaci per gli orari",
     "follow": "Seguici",
     "previous": "Piatto precedente",
     "next": "Piatto successivo",
-    "empty": "Nessun piatto in evidenza al momento."
+    "empty": "Nessun piatto in evidenza al momento.",
+    "festiveTagline": "Buone feste da Duecento Grammi",
+    "festiveHoursTitle": "Orari delle feste",
+    "festiveHoursBook": "Prenota per le feste",
+    "festiveClosed": "Chiusi",
+    "festiveOpen": "Aperti"
   }
 }

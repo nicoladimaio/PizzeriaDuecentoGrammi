@@ -144,7 +144,8 @@
     },
     "legalLinksAria": "Información legal",
     "privacy": "Privacidad",
-    "terms": "Condiciones de reserva"
+    "terms": "Condiciones de reserva",
+    "festiveSubtitle": "En las fiestas las mesas vuelan: reserva con tiempo."
   },
   "BookingConfirmed": {
     "kicker": "Gracias",
@@ -152,7 +153,8 @@
     "text": "Hemos recibido tu solicitud. Recibirás enseguida un correo con los detalles de la reserva y, lo antes posible, nuestra respuesta. ¡Revisa también la carpeta de spam!",
     "home": "VOLVER AL INICIO",
     "newBooking": "NUEVA RESERVA",
-    "legal": "Información legal: <privacy>Privacidad</privacy> y <terms>Condiciones de reserva</terms>."
+    "legal": "Información legal: <privacy>Privacidad</privacy> y <terms>Condiciones de reserva</terms>.",
+    "festiveWish": "¡Felices fiestas!"
   },
   "Reservation": {
     "dateAtTime": "{date} a las {time}",
@@ -207,7 +209,8 @@
         "intro": "¡gracias por cenar ayer en Duecento Grammi! Si te gustó, nos ayudarías mucho dejando una reseña en Google: solo lleva unos segundos.",
         "button": "Dejar una reseña",
         "footnote": "Recibes este correo una sola vez porque reservaste con nosotros. No te escribiremos por nada más."
-      }
+      },
+      "festiveWish": "¡Hasta pronto, y felices fiestas!"
     },
     "page": {
       "invalidLinkTitle": "Enlace caducado o no válido",
@@ -249,10 +252,16 @@
     "discoverMenu": "Descubre la carta",
     "contacts": "Dirección y contacto",
     "hours": "Horario",
+    "specialDates": "Próximas fechas especiales",
     "callForHours": "Llámanos para conocer el horario",
     "follow": "Síguenos",
     "previous": "Plato anterior",
     "next": "Plato siguiente",
-    "empty": "Ningún plato destacado por ahora."
+    "empty": "Ningún plato destacado por ahora.",
+    "festiveTagline": "Felices fiestas de parte de Duecento Grammi",
+    "festiveHoursTitle": "Horario de las fiestas",
+    "festiveHoursBook": "Reserva para las fiestas",
+    "festiveClosed": "Cerrado",
+    "festiveOpen": "Abierto"
   }
 }

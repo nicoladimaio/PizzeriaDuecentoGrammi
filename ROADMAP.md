@@ -17,6 +17,20 @@ Lista delle attività aperte sul sito. Si aggiorna man mano che si chiudono i pu
    - dopo il prossimo deploy: bottoni delle categorie nel menu su Android e iPhone (corretto lo scroll che si bloccava o tornava alla prima categoria).
 2. **Regole Firestore**: la modifica è già in `firestore.rules` (non committata). `menu_items`, `menu_categories` e `menu_ingredients` leggibili solo dall'admin; il sito pubblico legge il menu dal server con firebase-admin, che ignora le regole. Pubblicare con `firebase deploy --only firestore:rules` (non passa da Netlify) dopo le prove, poi controllare menu pubblico e pannello.
 
+## Tema natalizio (14 dicembre 2026, pronto in locale, push da concordare)
+
+Si accende da solo dall'8 dicembre al 6 gennaio (ora italiana), ogni anno, solo sulle pagine pubbliche ([src/lib/festive-season.ts](src/lib/festive-season.ts), stili in fondo a `globals.css` sotto «Tema natalizio»). Cosa cambia nel periodo:
+- **Home**: neve leggera sul video (ferma con «riduci movimento»), «Buone feste da Duecento Grammi» al posto del motto.
+- **Rosso bacca** su pulsanti principali e scelte attive (categoria del menu, persone, mese, giorno, orario).
+- **Menu**: cappello di Babbo Natale sulla «M» di MENU e fiocchi chiarissimi nella barra in alto.
+- **Prenotazioni**: cappello sulla «P» del titolo, «Per le feste i tavoli vanno via presto: prenota per tempo», puntino rosso sotto 24, 25, 26, 31 dicembre, 1 e 6 gennaio.
+- **Richiesta inviata**: ghirlanda di lucine e «Buone feste!».
+- **Email ai clienti**: «A presto, e buone feste!» sotto i contatti (le email al locale non cambiano).
+- **Orari delle feste**: dal 1° dicembre la home del pannello mostra a chi ha il permesso Impostazioni il promemoria «Le feste si avvicinano: controlla gli orari» (Apri le eccezioni / Sono giuste, mostrale / Non quest'anno; scelta salvata per stagione in `reservation_settings/default.festiveHours`). Solo dopo «Sono giuste» la home del sito mostra «Orari delle feste»: una fila di tessere a calendario (mese, giorno, giorno della settimana, Aperti/Chiusi) dal 20 dicembre al 6 gennaio, centrata sul computer, che sul telefono scorre di lato.
+- **Tutto l'anno, in fondo alla home**: le eccezioni sotto «Orari» non sono più etichette con frasi lunghe ma l'elenco «Prossime date speciali» (prossimi 30 giorni, al massimo 5 righe), in ordine di data, giorni vicini uniti («24–25 dic», «31 dic – 1 gen») e «Aperti»/«Chiusi» a destra (`listUpcomingExceptions` in [src/lib/opening-hours.ts](src/lib/opening-hours.ts)).
+
+Per le prove in locale: `?festa=1` / `?festa=0` forza il tema acceso o spento (solo con `next dev`). Provato sugli emulatori su computer e telefono (foto), con il tema acceso e spento, in italiano e tedesco. L'email l'ho controllata solo leggendo il codice. Dopo il push: aprire la home del pannello sul telefono dello zio, controllare le date speciali e premere «Sono giuste, mostrale».
+
 ## Secondo rilascio di dicembre 2026 (pronto in locale, push da concordare)
 
 Cosa cambia:

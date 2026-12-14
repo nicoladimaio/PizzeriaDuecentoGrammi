@@ -144,7 +144,8 @@
     },
     "legalLinksAria": "Rechtliche Hinweise",
     "privacy": "Datenschutz",
-    "terms": "Reservierungsbedingungen"
+    "terms": "Reservierungsbedingungen",
+    "festiveSubtitle": "An den Feiertagen sind die Tische schnell weg: rechtzeitig reservieren."
   },
   "BookingConfirmed": {
     "kicker": "Vielen Dank",
@@ -152,7 +153,8 @@
     "text": "Wir haben Ihre Anfrage erhalten. Sie bekommen sofort eine E-Mail mit den Details der Reservierung und so bald wie möglich unsere Antwort. Bitte prüfen Sie auch Ihren Spam-Ordner!",
     "home": "ZUR STARTSEITE",
     "newBooking": "NEUE RESERVIERUNG",
-    "legal": "Rechtliche Hinweise: <privacy>Datenschutz</privacy> und <terms>Reservierungsbedingungen</terms>."
+    "legal": "Rechtliche Hinweise: <privacy>Datenschutz</privacy> und <terms>Reservierungsbedingungen</terms>.",
+    "festiveWish": "Frohe Festtage!"
   },
   "Reservation": {
     "dateAtTime": "{date} um {time} Uhr",
@@ -207,7 +209,8 @@
         "intro": "vielen Dank, dass Sie gestern bei Duecento Grammi gegessen haben! Wenn es Ihnen gefallen hat, würde uns eine Bewertung auf Google sehr helfen: Das dauert nur wenige Sekunden.",
         "button": "Bewertung schreiben",
         "footnote": "Sie erhalten diese E-Mail nur einmal, weil Sie bei uns reserviert haben. Wir schreiben Ihnen sonst nicht."
-      }
+      },
+      "festiveWish": "Bis bald und frohe Festtage!"
     },
     "page": {
       "invalidLinkTitle": "Link abgelaufen oder ungültig",
@@ -249,10 +252,16 @@
     "discoverMenu": "Zur Speisekarte",
     "contacts": "Adresse und Kontakt",
     "hours": "Öffnungszeiten",
+    "specialDates": "Besondere Tage demnächst",
     "callForHours": "Ruf uns an für die Öffnungszeiten",
     "follow": "Folge uns",
     "previous": "Vorheriges Gericht",
     "next": "Nächstes Gericht",
-    "empty": "Derzeit keine empfohlenen Gerichte."
+    "empty": "Derzeit keine empfohlenen Gerichte.",
+    "festiveTagline": "Frohe Festtage von Duecento Grammi",
+    "festiveHoursTitle": "Öffnungszeiten an den Feiertagen",
+    "festiveHoursBook": "Für die Feiertage reservieren",
+    "festiveClosed": "Geschlossen",
+    "festiveOpen": "Geöffnet"
   }
 }

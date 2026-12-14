@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   describeClosedDays,
-  describeUpcomingExceptions,
   describeWorkingDays,
   getOpeningStatus,
+  listUpcomingExceptions,
   type OpeningHours,
 } from "../src/lib/opening-hours.ts";
 
@@ -19,8 +19,8 @@ const hours: OpeningHours = {
 test("italiano invariato", () => {
   assert.equal(describeWorkingDays(hours.workingDays), "Mar - Dom");
   assert.equal(describeClosedDays(hours.workingDays), "Lunedì chiuso");
-  assert.deepEqual(describeUpcomingExceptions(hours, "2026-08-05"), [
-    "Chiusi dall'11 al 13 agosto",
+  assert.deepEqual(listUpcomingExceptions(hours, "2026-08-05"), [
+    { start: "2026-08-11", kind: "closed", label: "11–13 ago" },
   ]);
   assert.equal(
     getOpeningStatus(hours, { dateKey: "2026-08-05", minutes: 10 * 60 })?.text,
@@ -31,8 +31,8 @@ test("italiano invariato", () => {
 test("inglese: giorni, chiusure e stato", () => {
   assert.equal(describeWorkingDays(hours.workingDays, "en"), "Tue - Sun");
   assert.equal(describeClosedDays(hours.workingDays, "en"), "Closed on Monday");
-  assert.deepEqual(describeUpcomingExceptions(hours, "2026-08-05", 14, "en"), [
-    "Closed: August 11 – 13",
+  assert.deepEqual(listUpcomingExceptions(hours, "2026-08-05", 14, "en"), [
+    { start: "2026-08-11", kind: "closed", label: "Aug 11 – 13" },
   ]);
   assert.equal(
     getOpeningStatus(hours, { dateKey: "2026-08-05", minutes: 10 * 60 }, "en")?.text,
@@ -51,5 +51,33 @@ test("francese, spagnolo, tedesco: nomi dei giorni nella lingua", () => {
   assert.equal(
     getOpeningStatus(hours, { dateKey: "2026-08-05", minutes: 20 * 60 }, "de")?.text,
     "Jetzt geöffnet",
+  );
+});
+
+test("date speciali delle feste: in ordine, giorni vicini uniti, senza anno", () => {
+  const feste: OpeningHours = {
+    ...hours,
+    workingDays: [0, 2, 3, 4, 5, 6],
+    holidays: ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"],
+    // il 22 è un martedì già lavorativo: non è un'apertura in più
+    specialOpenings: ["2026-12-21", "2026-12-22", "2026-12-28"],
+  };
+  assert.deepEqual(
+    listUpcomingExceptions(feste, "2026-12-20", 14).map(
+      ({ label, kind }) => `${label} ${kind}`,
+    ),
+    [
+      "lun 21 dic open",
+      "24–25 dic closed",
+      "lun 28 dic open",
+      "31 dic – 1 gen closed",
+    ],
+  );
+  // Fuori dall'orizzonte di 14 giorni non compare nulla.
+  assert.deepEqual(listUpcomingExceptions(feste, "2026-11-01", 14), []);
+  // Una chiusura già in corso resta in elenco.
+  assert.equal(
+    listUpcomingExceptions(feste, "2026-12-25", 14)[0]?.label,
+    "24–25 dic",
   );
 });
